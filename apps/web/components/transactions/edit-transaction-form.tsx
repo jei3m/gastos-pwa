@@ -595,12 +595,12 @@ export default function EditTransactionForm({
               />
             </div>
           )}
-          <div className="flex flex-row space-x-2">
+          <div className="flex flex-row gap-2">
             <FormField
               control={form.control}
               name="date"
               render={({ field }) => (
-                <FormItem className="-space-y-1 w-full">
+                <FormItem className="w-full gap-1">
                   <FormLabel>Date</FormLabel>
                   <FormControl>
                     <Popover
@@ -614,7 +614,7 @@ export default function EditTransactionForm({
                             variant="outline"
                             id="date"
                             className={cn(
-                              'justify-between font-normal text-[16px] h-9 md:h-10',
+                              'w-full justify-between font-normal text-[16px] h-9 md:h-10',
                               isReadonly &&
                                 'bg-gray-50 border-dashed border-gray-300 disabled:opacity-100'
                             )}
@@ -670,7 +670,7 @@ export default function EditTransactionForm({
               control={form.control}
               name="time"
               render={({ field }) => (
-                <FormItem className="-space-y-1 w-full">
+                <FormItem className="w-full gap-1">
                   <FormLabel>Time</FormLabel>
                   <FormControl>
                     <TimePicker

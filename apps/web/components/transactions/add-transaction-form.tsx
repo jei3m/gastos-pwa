@@ -425,12 +425,12 @@ export default function AddTransactionForm({
               />
             </div>
           )}
-          <div className="flex flex-row space-x-2">
+          <div className="flex flex-row gap-2">
             <FormField
               control={form.control}
               name="date"
               render={({ field }) => (
-                <FormItem className="-space-y-1 w-full">
+                <FormItem className="w-full gap-1">
                   <FormLabel>Date</FormLabel>
                   <FormControl>
                     <Popover
@@ -443,7 +443,7 @@ export default function AddTransactionForm({
                             disabled={isLoading}
                             variant="outline"
                             id="date"
-                            className="justify-between font-normal text-[16px] h-9 md:h-10"
+                            className="w-full justify-between font-normal text-[16px] h-9 md:h-10"
                           >
                             {transactionDate
                               ? new Date(
@@ -496,7 +496,7 @@ export default function AddTransactionForm({
               control={form.control}
               name="time"
               render={({ field }) => (
-                <FormItem className="-space-y-1 w-full">
+                <FormItem className="w-full gap-1">
                   <FormLabel>Time</FormLabel>
                   <FormControl>
                     <TimePicker
