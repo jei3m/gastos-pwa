@@ -309,7 +309,9 @@ export default function EditTransactionForm() {
           >
             <ChevronLeft className="size-6" />
           </Button>
-          <TypographyH3>Transaction Details</TypographyH3>
+          <TypographyH3 className="font-bold">
+            Transaction Details
+          </TypographyH3>
         </div>
       ) : (
         <div className="flex justify-between items-center">
@@ -325,7 +327,9 @@ export default function EditTransactionForm() {
             >
               <ChevronLeft className="size-6" />
             </Button>
-            <TypographyH3>Edit Transaction</TypographyH3>
+            <TypographyH3 className="font-bold">
+              Edit Transaction
+            </TypographyH3>
           </div>
           <CustomAlertDialog
             isDisabled={isDisabled}

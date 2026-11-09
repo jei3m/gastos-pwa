@@ -214,7 +214,7 @@ export default function AddTransactionForm({
         >
           <ChevronLeft className="size-6" />
         </Button>
-        <TypographyH3 className="font-bold text-center">
+        <TypographyH3 className="font-bold">
           New Transaction
         </TypographyH3>
       </div>
