@@ -12,7 +12,7 @@ import { TypographyH4 } from '@/components/custom/typography';
 import { useAccount } from '@/context/account-context';
 import DateSelectCard from '@/components/custom/date-select-card';
 import PulseLoader from '@/components/custom/pulse-loader';
-import { formatAmount } from '@/lib/format-amount';
+import { formatAmount } from '@/lib/amount';
 import CategoryCard from '@/components/categories/category-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';

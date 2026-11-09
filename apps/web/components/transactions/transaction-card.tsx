@@ -5,7 +5,7 @@ import type {
   Transaction,
   TransactionDetails,
 } from '@/features/transactions/transactions.interface';
-import { formatAmount } from '@/lib/format-amount';
+import { formatAmount } from '@/lib/amount';
 import {
   Popover,
   PopoverContent,

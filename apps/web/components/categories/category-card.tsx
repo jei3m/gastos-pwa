@@ -3,7 +3,7 @@ import type { Category } from '@/features/categories/categories.interface';
 import { Card, CardContent } from '@/components/ui/card';
 import { getIconById } from '@/lib/icons';
 import { TypographyH5 } from '@/components/custom/typography';
-import { formatAmount } from '@/lib/format-amount';
+import { formatAmount } from '@/lib/amount';
 import { Link, useSearchParams } from 'react-router';
 import { SquareDashed } from 'lucide-react';
 import { cn } from '@/lib/utils';

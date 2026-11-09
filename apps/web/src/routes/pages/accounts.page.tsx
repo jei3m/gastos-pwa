@@ -18,7 +18,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { formatAmount } from '@/lib/format-amount';
+import { formatAmount } from '@/lib/amount';
 import { NetWorthSection } from '@/components/accounts/net-worth-section';
 import { AccountCard } from '@/components/accounts/account-card';
 import {
