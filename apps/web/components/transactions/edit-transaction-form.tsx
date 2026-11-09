@@ -82,11 +82,6 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { getIconById } from '@/lib/icons';
 
-interface EditTransactionFormProps {
-  isModal?: boolean;
-  onClose?: () => void;
-}
-
 type EditTransactionFormValues = z.infer<
   typeof editTransactionSchema
 >;
@@ -97,10 +92,7 @@ type EditableTransaction = TransactionDetails & {
   refTransferToAccountsID?: string;
 };
 
-export default function EditTransactionForm({
-  isModal = false,
-  onClose,
-}: EditTransactionFormProps) {
+export default function EditTransactionForm() {
   const [datePickerOpen, setDatePickerOpen] =
     useState<boolean>(false);
   const navigate = useNavigate();
@@ -161,11 +153,7 @@ export default function EditTransactionForm({
           .responseMessage
       );
       form.reset();
-      if (isModal && onClose) {
-        onClose();
-      } else {
-        void navigate('/transactions');
-      }
+      void navigate('/transactions');
     },
     onError: (error) => {
       toast.error(error.message);
@@ -186,11 +174,7 @@ export default function EditTransactionForm({
           .responseMessage
       );
       form.reset();
-      if (isModal && onClose) {
-        onClose();
-      } else {
-        void navigate('/transactions');
-      }
+      void navigate('/transactions');
     },
     onError: (error) => {
       toast.error(error.message);
@@ -311,49 +295,49 @@ export default function EditTransactionForm({
   }, [transaction, isDisabled]);
 
   return (
-    <main
-      className={cn(
-        'flex flex-col space-y-2 md:space-y-4',
-        !isModal && 'p-3'
-      )}
-    >
-      {!isModal && (
-        <>
-          {isReadonly ? (
-            <div
-              onClick={() => navigate(-1)}
-              className="flex items-center cursor-pointer"
+    <main className="flex flex-col space-y-3 p-3 max-md:h-screen max-md:overflow-y-auto max-md:overscroll-contain max-md:pb-31">
+      {isReadonly ? (
+        <div className="flex items-center gap-3">
+          <Button
+            onClick={() => {
+              form.reset();
+              void navigate(-1);
+            }}
+            variant="default"
+            size="icon"
+            className="rounded-full"
+          >
+            <ChevronLeft className="size-6" />
+          </Button>
+          <TypographyH3>Transaction Details</TypographyH3>
+        </div>
+      ) : (
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-3">
+            <Button
+              onClick={() => {
+                form.reset();
+                void navigate(-1);
+              }}
+              variant="default"
+              size="icon"
+              className="rounded-full"
             >
-              <ChevronLeft className="mr-2" size={22} />
-              <TypographyH3>
-                Transaction Details
-              </TypographyH3>
-            </div>
-          ) : (
-            !isReadonly && (
-              <div className="flex justify-between items-center">
-                <TypographyH3>
-                  Edit Transaction
-                </TypographyH3>
-                <CustomAlertDialog
-                  isDisabled={isDisabled}
-                  trigger={
-                    <Trash2
-                      size={24}
-                      className="text-red-500"
-                    />
-                  }
-                  title="Are you sure?"
-                  description="This action cannot be undone. It will be permanently deleted."
-                  confirmMessage="Yes, I'm sure"
-                  onConfirm={() =>
-                    deleteTransactionMutation(id)
-                  }
-                />
-              </div>
-            )
-          )}
-        </>
+              <ChevronLeft className="size-6" />
+            </Button>
+            <TypographyH3>Edit Transaction</TypographyH3>
+          </div>
+          <CustomAlertDialog
+            isDisabled={isDisabled}
+            trigger={
+              <Trash2 size={24} className="text-red-500" />
+            }
+            title="Are you sure?"
+            description="This action cannot be undone. It will be permanently deleted."
+            confirmMessage="Yes, I'm sure"
+            onConfirm={() => deleteTransactionMutation(id)}
+          />
+        </div>
       )}
       <Form {...form}>
         <form
@@ -370,7 +354,7 @@ export default function EditTransactionForm({
                   <Tabs
                     value={field.value.toLowerCase()}
                     onValueChange={field.onChange}
-                    className="-mt-1"
+                    className="-mb-1"
                   >
                     <TabsList
                       className={cn(
@@ -692,32 +676,16 @@ export default function EditTransactionForm({
             />
           </div>
           {!isReadonly && (
-            <div className="flex flex-row justify-between">
-              <Button
-                onClick={() => {
-                  if (isModal && onClose) {
-                    onClose();
-                  } else {
-                    void navigate(-1);
-                  }
-                }}
-                className="bg-red-500"
-                disabled={isDisabled}
-                type="button"
-              >
-                Cancel
-              </Button>
-              <Button
-                className="space-x-2"
-                type="submit"
-                disabled={isDisabled}
-              >
-                {isLoading && (
-                  <Loader className="animate-spin" />
-                )}
-                Submit
-              </Button>
-            </div>
+            <Button
+              className="space-x-2"
+              type="submit"
+              disabled={isDisabled}
+            >
+              {isLoading && (
+                <Loader className="animate-spin" />
+              )}
+              Submit
+            </Button>
           )}
           {isReadonly && (
             <>

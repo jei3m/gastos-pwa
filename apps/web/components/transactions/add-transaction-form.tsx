@@ -39,6 +39,7 @@ import {
 } from '@/components/ui/popover';
 import {
   ChevronDown,
+  ChevronLeft,
   Loader,
   SquareDashed,
 } from 'lucide-react';
@@ -68,15 +69,11 @@ import { cn } from '@/lib/utils';
 import { getIconById } from '@/lib/icons';
 
 interface AddTransactionFormProps {
-  isModal?: boolean;
   transactionTypeParam: string | null;
-  onClose?: () => void;
 }
 
 export default function AddTransactionForm({
-  isModal = false,
   transactionTypeParam,
-  onClose,
 }: AddTransactionFormProps) {
   const [datePickerOpen, setDatePickerOpen] =
     useState<boolean>(false);
@@ -152,11 +149,7 @@ export default function AddTransactionForm({
         (data as { responseMessage: string })
           .responseMessage
       );
-      if (isModal && onClose) {
-        onClose();
-      } else {
-        void navigate('/transactions');
-      }
+      void navigate('/transactions');
     },
     onError: (error) => {
       toast.error(error.message);
@@ -208,15 +201,23 @@ export default function AddTransactionForm({
   ]);
 
   return (
-    <main
-      className={cn(
-        'flex flex-col space-y-2 md:space-y-4',
-        !isModal && 'p-3'
-      )}
-    >
-      {!isModal && (
-        <TypographyH3>New Transaction</TypographyH3>
-      )}
+    <main className="flex flex-col space-y-3 p-3 max-md:h-screen max-md:overflow-y-auto max-md:overscroll-contain max-md:pb-31">
+      <div className="flex items-center gap-3">
+        <Button
+          onClick={() => {
+            form.reset();
+            void navigate(-1);
+          }}
+          variant="default"
+          size="icon"
+          className="rounded-full"
+        >
+          <ChevronLeft className="size-6" />
+        </Button>
+        <TypographyH3 className="font-bold text-center">
+          New Transaction
+        </TypographyH3>
+      </div>
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
@@ -231,7 +232,7 @@ export default function AddTransactionForm({
                   <Tabs
                     value={field.value.toLowerCase()}
                     onValueChange={field.onChange}
-                    className="-mt-1"
+                    className="-mb-1"
                   >
                     <TabsList className="bg-white border-2 w-full h-10">
                       {transactionTypes.map(
@@ -516,72 +517,52 @@ export default function AddTransactionForm({
               )}
             />
           </div>
-          <div className="flex flex-row justify-between">
+          {transactionType === 'transfer' ? (
+            <CustomAlertDialog
+              isDisabled={isLoading}
+              trigger={
+                <Button type="button" disabled={isLoading}>
+                  {isLoading ? 'Submitting...' : 'Submit'}
+                </Button>
+              }
+              title="Transfer Transaction"
+              description="You are about to transfer this transaction to another account."
+              body={
+                <>
+                  <span className="font-semibold">
+                    Important notes:
+                  </span>
+                  <ul className="list-disc pl-5 mt-2 space-y-1 text-gray-800">
+                    <li>
+                      Changes are not synchronized
+                      automatically between accounts
+                    </li>
+                    <li>
+                      To edit a transferred transaction, you
+                      must update it separately in both
+                      accounts
+                    </li>
+                  </ul>
+                </>
+              }
+              confirmMessage={
+                isLoading ? 'Confirming...' : 'Confirm'
+              }
+              type="submit"
+              onConfirm={form.handleSubmit(onSubmit)}
+            />
+          ) : (
             <Button
-              onClick={() => {
-                form.reset();
-                if (isModal && onClose) {
-                  onClose();
-                } else {
-                  void navigate(-1);
-                }
-              }}
-              className="bg-red-500"
+              className="space-x-2"
+              type="submit"
               disabled={isLoading}
-              type="button"
             >
-              Cancel
+              {isLoading && (
+                <Loader className="animate-spin" />
+              )}
+              Submit
             </Button>
-            {transactionType === 'transfer' ? (
-              <CustomAlertDialog
-                isDisabled={isLoading}
-                trigger={
-                  <Button
-                    type="button"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? 'Submitting...' : 'Submit'}
-                  </Button>
-                }
-                title="Transfer Transaction"
-                description="You are about to transfer this transaction to another account."
-                body={
-                  <>
-                    <span className="font-semibold">
-                      Important notes:
-                    </span>
-                    <ul className="list-disc pl-5 mt-2 space-y-1 text-gray-800">
-                      <li>
-                        Changes are not synchronized
-                        automatically between accounts
-                      </li>
-                      <li>
-                        To edit a transferred transaction,
-                        you must update it separately in
-                        both accounts
-                      </li>
-                    </ul>
-                  </>
-                }
-                confirmMessage={
-                  isLoading ? 'Confirming...' : 'Confirm'
-                }
-                type="submit"
-                onConfirm={form.handleSubmit(onSubmit)}
-              />
-            ) : (
-              <Button
-                className="space-x-2"
-                type="submit"
-                disabled={isLoading}
-              >
-                {isLoading && (
-                  <Loader className="animate-spin" />
-                )}
-                Submit
-              </Button>
-            )}
-          </div>
+          )}
         </form>
       </Form>
     </main>
