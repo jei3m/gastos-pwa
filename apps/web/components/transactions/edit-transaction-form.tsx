@@ -81,6 +81,7 @@ import {
 } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { getIconById } from '@/lib/icons';
+import { AmountInput } from './amount-input';
 
 type EditTransactionFormValues = z.infer<
   typeof editTransactionSchema
@@ -95,6 +96,8 @@ type EditableTransaction = TransactionDetails & {
 export default function EditTransactionForm() {
   const [datePickerOpen, setDatePickerOpen] =
     useState<boolean>(false);
+  const [amountExpression, setAmountExpression] =
+    useState<string>('');
   const navigate = useNavigate();
   const {
     selectedAccountID,
@@ -138,6 +141,12 @@ export default function EditTransactionForm() {
     name: 'type',
   });
 
+  const handlePreviousPage = () => {
+    form.reset();
+    setAmountExpression('');
+    void navigate(-1);
+  };
+
   const {
     mutate: editTransactionMutation,
     isPending: IsEditTransactionPending,
@@ -153,6 +162,7 @@ export default function EditTransactionForm() {
           .responseMessage
       );
       form.reset();
+      setAmountExpression('');
       void navigate('/transactions');
     },
     onError: (error) => {
@@ -174,6 +184,7 @@ export default function EditTransactionForm() {
           .responseMessage
       );
       form.reset();
+      setAmountExpression('');
       void navigate('/transactions');
     },
     onError: (error) => {
@@ -299,10 +310,7 @@ export default function EditTransactionForm() {
       {isReadonly ? (
         <div className="flex items-center gap-3">
           <Button
-            onClick={() => {
-              form.reset();
-              void navigate(-1);
-            }}
+            onClick={handlePreviousPage}
             variant="default"
             size="icon"
             className="rounded-full"
@@ -317,10 +325,7 @@ export default function EditTransactionForm() {
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3">
             <Button
-              onClick={() => {
-                form.reset();
-                void navigate(-1);
-              }}
+              onClick={handlePreviousPage}
               variant="default"
               size="icon"
               className="rounded-full"
@@ -402,16 +407,25 @@ export default function EditTransactionForm() {
             disabled={isDisabled}
             render={({ field }) => (
               <FormItem className="-space-y-1">
-                <FormLabel>Amount</FormLabel>
+                <FormLabel className="gap-1">
+                  Amount{' '}
+                  <span
+                    className={cn(
+                      'text-sm text-muted-foreground',
+                      !amountExpression && 'hidden'
+                    )}
+                  >
+                    ({amountExpression})
+                  </span>
+                </FormLabel>
                 <FormControl>
-                  <Input
-                    required
+                  <AmountInput
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    onExpressionChange={setAmountExpression}
+                    drawerTitle="Amount"
                     placeholder="0.00"
-                    {...field}
-                    readOnly={isReadonly}
-                    type="number"
-                    inputMode="decimal"
-                    pattern="[0-9\.]*"
+                    disabled={isLoading}
                   />
                 </FormControl>
                 <FormMessage />

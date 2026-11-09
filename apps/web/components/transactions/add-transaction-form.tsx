@@ -67,6 +67,7 @@ import type { Account } from '@/features/accounts/accounts.interface';
 import CustomAlertDialog from '@/components/custom/custom-alert-dialog';
 import { cn } from '@/lib/utils';
 import { getIconById } from '@/lib/icons';
+import { AmountInput } from '@/components/transactions/amount-input';
 
 interface AddTransactionFormProps {
   transactionTypeParam: string | null;
@@ -77,6 +78,8 @@ export default function AddTransactionForm({
 }: AddTransactionFormProps) {
   const [datePickerOpen, setDatePickerOpen] =
     useState<boolean>(false);
+  const [amountExpression, setAmountExpression] =
+    useState<string>('');
   const navigate = useNavigate();
   const { selectedAccountID, accounts } = useAccount();
   const queryClient = useQueryClient();
@@ -145,6 +148,7 @@ export default function AddTransactionForm({
         ).queryKey,
       });
       form.reset();
+      setAmountExpression('');
       toast.success(
         (data as { responseMessage: string })
           .responseMessage
@@ -206,6 +210,7 @@ export default function AddTransactionForm({
         <Button
           onClick={() => {
             form.reset();
+            setAmountExpression('');
             void navigate(-1);
           }}
           variant="default"
@@ -268,15 +273,25 @@ export default function AddTransactionForm({
             disabled={isLoading}
             render={({ field }) => (
               <FormItem className="-space-y-1">
-                <FormLabel>Amount</FormLabel>
+                <FormLabel className="gap-1">
+                  Amount
+                  <span
+                    className={cn(
+                      'text-sm text-muted-foreground',
+                      !amountExpression && 'hidden'
+                    )}
+                  >
+                    ({amountExpression})
+                  </span>
+                </FormLabel>
                 <FormControl>
-                  <Input
-                    required
+                  <AmountInput
+                    value={field.value}
+                    onChange={field.onChange}
+                    onExpressionChange={setAmountExpression}
+                    drawerTitle="Amount"
                     placeholder="0.00"
-                    {...field}
-                    type="number"
-                    inputMode="decimal"
-                    pattern="[0-9\.]*"
+                    disabled={isLoading}
                   />
                 </FormControl>
                 <FormMessage />
@@ -363,10 +378,8 @@ export default function AddTransactionForm({
                 control={form.control}
                 name="refTransferToAccountsID"
                 render={({ field }) => (
-                  <FormItem className="flex-2">
-                    <FormLabel className="-mb-1 text-md font-medium">
-                      Transfer to
-                    </FormLabel>
+                  <FormItem className="-space-y-1 flex-2">
+                    <FormLabel>Transfer to</FormLabel>
                     <FormControl>
                       <Select
                         onValueChange={field.onChange}
@@ -406,18 +419,15 @@ export default function AddTransactionForm({
                 name="transferFee"
                 disabled={isLoading}
                 render={({ field }) => (
-                  <FormItem className="flex-2">
-                    <FormLabel className="-mb-1 text-md font-medium">
-                      Transfer Fee
-                    </FormLabel>
+                  <FormItem className="-space-y-1 flex-2">
+                    <FormLabel>Transfer Fee</FormLabel>
                     <FormControl>
-                      <Input
-                        required
+                      <AmountInput
+                        value={field.value ?? ''}
+                        onChange={field.onChange}
+                        drawerTitle="Transfer Fee"
                         placeholder="0.00"
-                        {...field}
-                        type="number"
-                        inputMode="decimal"
-                        pattern="[0-9\.]*"
+                        disabled={isLoading}
                       />
                     </FormControl>
                     <FormMessage />
