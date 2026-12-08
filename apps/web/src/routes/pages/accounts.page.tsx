@@ -18,13 +18,14 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { formatAmount } from '@/lib/format-amount';
+import { formatAmount } from '@/lib/amount';
 import { NetWorthSection } from '@/components/accounts/net-worth-section';
 import { AccountCard } from '@/components/accounts/account-card';
 import {
   ACCOUNT_TYPE_ORDER,
   groupAccountsByType,
 } from '@/features/accounts/accounts.helpers';
+import useSessionStorage from '@/hooks/use-session-storage';
 
 function matchesSearch(account: Account, query: string) {
   if (!query) return true;
@@ -35,7 +36,10 @@ function matchesSearch(account: Account, query: string) {
 }
 
 export default function AccountsPage() {
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useSessionStorage(
+    'accounts:search',
+    ''
+  );
   const [openGroups, setOpenGroups] = useState<string[]>(
     () => [...ACCOUNT_TYPE_ORDER]
   );
@@ -147,7 +151,7 @@ export default function AccountsPage() {
               aria-label="Search accounts"
               className="px-8 border-0 bg-gray-200"
             />
-            {searchQuery ? (
+            {searchQuery && (
               <Button
                 type="button"
                 variant="ghost"
@@ -156,11 +160,8 @@ export default function AccountsPage() {
                 className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-gray-600"
               >
                 <X className="h-4 w-4" />
-                <span className="sr-only">
-                  Clear search
-                </span>
               </Button>
-            ) : null}
+            )}
           </div>
         </div>
 

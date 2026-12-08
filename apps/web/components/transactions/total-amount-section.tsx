@@ -1,4 +1,4 @@
-import { formatAmount } from '@/lib/format-amount';
+import { formatAmount } from '@/lib/amount';
 import { cn } from '@/lib/utils';
 import {
   Card,

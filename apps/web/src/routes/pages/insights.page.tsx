@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router';
 import { categoryTypes } from '@/lib/data';
 import { useIsMobile } from '@/hooks/use-mobile';
+import useSessionStorage from '@/hooks/use-session-storage';
 import {
   Tabs,
   TabsList,
@@ -12,7 +13,7 @@ import { TypographyH4 } from '@/components/custom/typography';
 import { useAccount } from '@/context/account-context';
 import DateSelectCard from '@/components/custom/date-select-card';
 import PulseLoader from '@/components/custom/pulse-loader';
-import { formatAmount } from '@/lib/format-amount';
+import { formatAmount } from '@/lib/amount';
 import CategoryCard from '@/components/categories/category-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
@@ -24,21 +25,24 @@ import { insightsQueryOptions } from '@/features/insights/insights.tq.options';
 import type { InsightsData } from '@/features/insights/insights.interface';
 
 export default function InsightsPage() {
-  const [categoryType, setCategoryType] = useState<
+  const [categoryType, setCategoryType] = useSessionStorage<
     'income' | 'expense'
-  >('expense');
+  >('insights:category-type', 'expense');
   const { selectedAccountID } = useAccount();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const [dateStart, setDateStart] = useState(() => {
-    const urlDateStart = searchParams.get('dateStart');
-    return urlDateStart || '';
-  });
-  const [dateEnd, setDateEnd] = useState(() => {
-    const urlDateEnd = searchParams.get('dateEnd');
-    return urlDateEnd || '';
-  });
+  const [dateStart, setDateStart] = useSessionStorage(
+    'insights:date-start',
+    ''
+  );
+  const [dateEnd, setDateEnd] = useSessionStorage(
+    'insights:date-end',
+    ''
+  );
+  const [period, setPeriod] = useSessionStorage(
+    'insights:period',
+    'weekly'
+  );
 
   const handleDateRangeChange = (
     start: string,
@@ -95,6 +99,10 @@ export default function InsightsPage() {
       )}
     >
       <DateSelectCard
+        initialTab={period}
+        initialDateStart={dateStart}
+        initialDateEnd={dateEnd}
+        onTabChange={setPeriod}
         onDateRangeChange={handleDateRangeChange}
         content={
           <>

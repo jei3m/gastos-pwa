@@ -107,10 +107,7 @@ export function TimePicker({
           </Button>
         }
       />
-      <PopoverContent
-        className="mr-3 w-auto p-3"
-        align="start"
-      >
+      <PopoverContent className="w-auto p-3" align="start">
         <div className="flex items-center gap-2">
           <ScrollWheel
             value={hour}

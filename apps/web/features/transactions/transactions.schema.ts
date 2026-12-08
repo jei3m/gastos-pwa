@@ -1,19 +1,21 @@
 import { z } from 'zod';
+import { evaluateAmount } from '@/lib/amount';
 
 export const createTransactionSchema = z
   .object({
     note: z.string().trim().max(30, {
       message: 'Note has a maximum of 30 characters only',
     }),
-    amount: z
-      .string()
-      .regex(/^\d{1,10}(\.\d{1,2})?$/, {
+    amount: z.string().refine(
+      (val) => {
+        const total = evaluateAmount(val);
+        return total !== null && total > 0;
+      },
+      {
         message:
-          'Amount must be a valid decimal with up to 2 decimal places',
-      })
-      .refine((val) => parseFloat(val) > 0, {
-        message: 'Amount must be greater than 0',
-      }),
+          'Amount must be a valid positive amount or expression',
+      }
+    ),
     transferFee: z.string().optional(),
     type: z.enum(['income', 'expense', 'transfer', ''], {
       message:

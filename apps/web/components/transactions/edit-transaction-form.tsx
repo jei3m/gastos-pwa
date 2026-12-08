@@ -81,11 +81,7 @@ import {
 } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { getIconById } from '@/lib/icons';
-
-interface EditTransactionFormProps {
-  isModal?: boolean;
-  onClose?: () => void;
-}
+import { AmountInput } from './amount-input';
 
 type EditTransactionFormValues = z.infer<
   typeof editTransactionSchema
@@ -97,12 +93,11 @@ type EditableTransaction = TransactionDetails & {
   refTransferToAccountsID?: string;
 };
 
-export default function EditTransactionForm({
-  isModal = false,
-  onClose,
-}: EditTransactionFormProps) {
+export default function EditTransactionForm() {
   const [datePickerOpen, setDatePickerOpen] =
     useState<boolean>(false);
+  const [amountExpression, setAmountExpression] =
+    useState<string>('');
   const navigate = useNavigate();
   const {
     selectedAccountID,
@@ -146,6 +141,12 @@ export default function EditTransactionForm({
     name: 'type',
   });
 
+  const handlePreviousPage = () => {
+    form.reset();
+    setAmountExpression('');
+    void navigate(-1);
+  };
+
   const {
     mutate: editTransactionMutation,
     isPending: IsEditTransactionPending,
@@ -161,11 +162,8 @@ export default function EditTransactionForm({
           .responseMessage
       );
       form.reset();
-      if (isModal && onClose) {
-        onClose();
-      } else {
-        void navigate('/transactions');
-      }
+      setAmountExpression('');
+      void navigate('/transactions');
     },
     onError: (error) => {
       toast.error(error.message);
@@ -186,11 +184,8 @@ export default function EditTransactionForm({
           .responseMessage
       );
       form.reset();
-      if (isModal && onClose) {
-        onClose();
-      } else {
-        void navigate('/transactions');
-      }
+      setAmountExpression('');
+      void navigate('/transactions');
     },
     onError: (error) => {
       toast.error(error.message);
@@ -311,49 +306,47 @@ export default function EditTransactionForm({
   }, [transaction, isDisabled]);
 
   return (
-    <main
-      className={cn(
-        'flex flex-col space-y-2 md:space-y-4',
-        !isModal && 'p-3'
-      )}
-    >
-      {!isModal && (
-        <>
-          {isReadonly ? (
-            <div
-              onClick={() => navigate(-1)}
-              className="flex items-center cursor-pointer"
+    <main className="flex flex-col space-y-3 p-3 max-md:h-screen max-md:overflow-y-auto max-md:overscroll-contain max-md:pb-31">
+      {isReadonly ? (
+        <div className="flex items-center gap-3">
+          <Button
+            onClick={handlePreviousPage}
+            variant="default"
+            size="icon"
+            className="rounded-full"
+          >
+            <ChevronLeft className="size-6" />
+          </Button>
+          <TypographyH3 className="font-bold">
+            Transaction Details
+          </TypographyH3>
+        </div>
+      ) : (
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-3">
+            <Button
+              onClick={handlePreviousPage}
+              variant="default"
+              size="icon"
+              className="rounded-full"
             >
-              <ChevronLeft className="mr-2" size={22} />
-              <TypographyH3>
-                Transaction Details
-              </TypographyH3>
-            </div>
-          ) : (
-            !isReadonly && (
-              <div className="flex justify-between items-center">
-                <TypographyH3>
-                  Edit Transaction
-                </TypographyH3>
-                <CustomAlertDialog
-                  isDisabled={isDisabled}
-                  trigger={
-                    <Trash2
-                      size={24}
-                      className="text-red-500"
-                    />
-                  }
-                  title="Are you sure?"
-                  description="This action cannot be undone. It will be permanently deleted."
-                  confirmMessage="Yes, I'm sure"
-                  onConfirm={() =>
-                    deleteTransactionMutation(id)
-                  }
-                />
-              </div>
-            )
-          )}
-        </>
+              <ChevronLeft className="size-6" />
+            </Button>
+            <TypographyH3 className="font-bold">
+              Edit Transaction
+            </TypographyH3>
+          </div>
+          <CustomAlertDialog
+            isDisabled={isDisabled}
+            trigger={
+              <Trash2 size={24} className="text-red-500" />
+            }
+            title="Are you sure?"
+            description="This action cannot be undone. It will be permanently deleted."
+            confirmMessage="Yes, I'm sure"
+            onConfirm={() => deleteTransactionMutation(id)}
+          />
+        </div>
       )}
       <Form {...form}>
         <form
@@ -370,7 +363,7 @@ export default function EditTransactionForm({
                   <Tabs
                     value={field.value.toLowerCase()}
                     onValueChange={field.onChange}
-                    className="-mt-1"
+                    className="-mb-1"
                   >
                     <TabsList
                       className={cn(
@@ -414,16 +407,25 @@ export default function EditTransactionForm({
             disabled={isDisabled}
             render={({ field }) => (
               <FormItem className="-space-y-1">
-                <FormLabel>Amount</FormLabel>
+                <FormLabel className="gap-1">
+                  Amount{' '}
+                  <span
+                    className={cn(
+                      'text-sm text-muted-foreground',
+                      !amountExpression && 'hidden'
+                    )}
+                  >
+                    ({amountExpression})
+                  </span>
+                </FormLabel>
                 <FormControl>
-                  <Input
-                    required
+                  <AmountInput
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    onExpressionChange={setAmountExpression}
+                    drawerTitle="Amount"
                     placeholder="0.00"
-                    {...field}
-                    readOnly={isReadonly}
-                    type="number"
-                    inputMode="decimal"
-                    pattern="[0-9\.]*"
+                    disabled={isLoading}
                   />
                 </FormControl>
                 <FormMessage />
@@ -595,12 +597,12 @@ export default function EditTransactionForm({
               />
             </div>
           )}
-          <div className="flex flex-row space-x-2">
+          <div className="flex flex-row gap-2">
             <FormField
               control={form.control}
               name="date"
               render={({ field }) => (
-                <FormItem className="-space-y-1 w-full">
+                <FormItem className="w-full gap-1">
                   <FormLabel>Date</FormLabel>
                   <FormControl>
                     <Popover
@@ -614,7 +616,7 @@ export default function EditTransactionForm({
                             variant="outline"
                             id="date"
                             className={cn(
-                              'justify-between font-normal text-[16px] h-9 md:h-10',
+                              'w-full justify-between font-normal text-[16px] h-9 md:h-10',
                               isReadonly &&
                                 'bg-gray-50 border-dashed border-gray-300 disabled:opacity-100'
                             )}
@@ -670,7 +672,7 @@ export default function EditTransactionForm({
               control={form.control}
               name="time"
               render={({ field }) => (
-                <FormItem className="-space-y-1 w-full">
+                <FormItem className="w-full gap-1">
                   <FormLabel>Time</FormLabel>
                   <FormControl>
                     <TimePicker
@@ -692,32 +694,16 @@ export default function EditTransactionForm({
             />
           </div>
           {!isReadonly && (
-            <div className="flex flex-row justify-between">
-              <Button
-                onClick={() => {
-                  if (isModal && onClose) {
-                    onClose();
-                  } else {
-                    void navigate(-1);
-                  }
-                }}
-                className="bg-red-500"
-                disabled={isDisabled}
-                type="button"
-              >
-                Cancel
-              </Button>
-              <Button
-                className="space-x-2"
-                type="submit"
-                disabled={isDisabled}
-              >
-                {isLoading && (
-                  <Loader className="animate-spin" />
-                )}
-                Submit
-              </Button>
-            </div>
+            <Button
+              className="space-x-2"
+              type="submit"
+              disabled={isDisabled}
+            >
+              {isLoading && (
+                <Loader className="animate-spin" />
+              )}
+              Submit
+            </Button>
           )}
           {isReadonly && (
             <>

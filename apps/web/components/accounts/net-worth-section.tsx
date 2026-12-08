@@ -8,7 +8,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { formatAmount } from '@/lib/format-amount';
+import { formatAmount } from '@/lib/amount';
 import { cn } from '@/lib/utils';
 import type { Account } from '@/features/accounts/accounts.interface';
 import {

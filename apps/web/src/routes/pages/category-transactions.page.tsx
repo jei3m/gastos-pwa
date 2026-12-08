@@ -32,7 +32,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { getIconById } from '@/lib/icons';
-import { formatAmount } from '@/lib/format-amount';
+import { formatAmount } from '@/lib/amount';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useScrollState } from '@/hooks/use-scroll-state';

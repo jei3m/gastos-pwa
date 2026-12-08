@@ -39,6 +39,7 @@ import {
 } from '@/components/ui/popover';
 import {
   ChevronDown,
+  ChevronLeft,
   Loader,
   SquareDashed,
 } from 'lucide-react';
@@ -66,20 +67,19 @@ import type { Account } from '@/features/accounts/accounts.interface';
 import CustomAlertDialog from '@/components/custom/custom-alert-dialog';
 import { cn } from '@/lib/utils';
 import { getIconById } from '@/lib/icons';
+import { AmountInput } from '@/components/transactions/amount-input';
 
 interface AddTransactionFormProps {
-  isModal?: boolean;
   transactionTypeParam: string | null;
-  onClose?: () => void;
 }
 
 export default function AddTransactionForm({
-  isModal = false,
   transactionTypeParam,
-  onClose,
 }: AddTransactionFormProps) {
   const [datePickerOpen, setDatePickerOpen] =
     useState<boolean>(false);
+  const [amountExpression, setAmountExpression] =
+    useState<string>('');
   const navigate = useNavigate();
   const { selectedAccountID, accounts } = useAccount();
   const queryClient = useQueryClient();
@@ -148,15 +148,12 @@ export default function AddTransactionForm({
         ).queryKey,
       });
       form.reset();
+      setAmountExpression('');
       toast.success(
         (data as { responseMessage: string })
           .responseMessage
       );
-      if (isModal && onClose) {
-        onClose();
-      } else {
-        void navigate('/transactions');
-      }
+      void navigate('/transactions');
     },
     onError: (error) => {
       toast.error(error.message);
@@ -208,15 +205,24 @@ export default function AddTransactionForm({
   ]);
 
   return (
-    <main
-      className={cn(
-        'flex flex-col space-y-2 md:space-y-4',
-        !isModal && 'p-3'
-      )}
-    >
-      {!isModal && (
-        <TypographyH3>New Transaction</TypographyH3>
-      )}
+    <main className="flex flex-col space-y-3 p-3 max-md:h-screen max-md:overflow-y-auto max-md:overscroll-contain max-md:pb-31">
+      <div className="flex items-center gap-3">
+        <Button
+          onClick={() => {
+            form.reset();
+            setAmountExpression('');
+            void navigate(-1);
+          }}
+          variant="default"
+          size="icon"
+          className="rounded-full"
+        >
+          <ChevronLeft className="size-6" />
+        </Button>
+        <TypographyH3 className="font-bold">
+          New Transaction
+        </TypographyH3>
+      </div>
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
@@ -231,7 +237,7 @@ export default function AddTransactionForm({
                   <Tabs
                     value={field.value.toLowerCase()}
                     onValueChange={field.onChange}
-                    className="-mt-1"
+                    className="-mb-1"
                   >
                     <TabsList className="bg-white border-2 w-full h-10">
                       {transactionTypes.map(
@@ -267,15 +273,25 @@ export default function AddTransactionForm({
             disabled={isLoading}
             render={({ field }) => (
               <FormItem className="-space-y-1">
-                <FormLabel>Amount</FormLabel>
+                <FormLabel className="gap-1">
+                  Amount
+                  <span
+                    className={cn(
+                      'text-sm text-muted-foreground',
+                      !amountExpression && 'hidden'
+                    )}
+                  >
+                    ({amountExpression})
+                  </span>
+                </FormLabel>
                 <FormControl>
-                  <Input
-                    required
+                  <AmountInput
+                    value={field.value}
+                    onChange={field.onChange}
+                    onExpressionChange={setAmountExpression}
+                    drawerTitle="Amount"
                     placeholder="0.00"
-                    {...field}
-                    type="number"
-                    inputMode="decimal"
-                    pattern="[0-9\.]*"
+                    disabled={isLoading}
                   />
                 </FormControl>
                 <FormMessage />
@@ -362,10 +378,8 @@ export default function AddTransactionForm({
                 control={form.control}
                 name="refTransferToAccountsID"
                 render={({ field }) => (
-                  <FormItem className="flex-2">
-                    <FormLabel className="-mb-1 text-md font-medium">
-                      Transfer to
-                    </FormLabel>
+                  <FormItem className="-space-y-1 flex-2">
+                    <FormLabel>Transfer to</FormLabel>
                     <FormControl>
                       <Select
                         onValueChange={field.onChange}
@@ -405,18 +419,15 @@ export default function AddTransactionForm({
                 name="transferFee"
                 disabled={isLoading}
                 render={({ field }) => (
-                  <FormItem className="flex-2">
-                    <FormLabel className="-mb-1 text-md font-medium">
-                      Transfer Fee
-                    </FormLabel>
+                  <FormItem className="-space-y-1 flex-2">
+                    <FormLabel>Transfer Fee</FormLabel>
                     <FormControl>
-                      <Input
-                        required
+                      <AmountInput
+                        value={field.value ?? ''}
+                        onChange={field.onChange}
+                        drawerTitle="Transfer Fee"
                         placeholder="0.00"
-                        {...field}
-                        type="number"
-                        inputMode="decimal"
-                        pattern="[0-9\.]*"
+                        disabled={isLoading}
                       />
                     </FormControl>
                     <FormMessage />
@@ -425,12 +436,12 @@ export default function AddTransactionForm({
               />
             </div>
           )}
-          <div className="flex flex-row space-x-2">
+          <div className="flex flex-row gap-2">
             <FormField
               control={form.control}
               name="date"
               render={({ field }) => (
-                <FormItem className="-space-y-1 w-full">
+                <FormItem className="w-full gap-1">
                   <FormLabel>Date</FormLabel>
                   <FormControl>
                     <Popover
@@ -443,7 +454,7 @@ export default function AddTransactionForm({
                             disabled={isLoading}
                             variant="outline"
                             id="date"
-                            className="justify-between font-normal text-[16px] h-9 md:h-10"
+                            className="w-full justify-between font-normal text-[16px] h-9 md:h-10"
                           >
                             {transactionDate
                               ? new Date(
@@ -496,7 +507,7 @@ export default function AddTransactionForm({
               control={form.control}
               name="time"
               render={({ field }) => (
-                <FormItem className="-space-y-1 w-full">
+                <FormItem className="w-full gap-1">
                   <FormLabel>Time</FormLabel>
                   <FormControl>
                     <TimePicker
@@ -516,72 +527,52 @@ export default function AddTransactionForm({
               )}
             />
           </div>
-          <div className="flex flex-row justify-between">
+          {transactionType === 'transfer' ? (
+            <CustomAlertDialog
+              isDisabled={isLoading}
+              trigger={
+                <Button type="button" disabled={isLoading}>
+                  {isLoading ? 'Submitting...' : 'Submit'}
+                </Button>
+              }
+              title="Transfer Transaction"
+              description="You are about to transfer this transaction to another account."
+              body={
+                <>
+                  <span className="font-semibold">
+                    Important notes:
+                  </span>
+                  <ul className="list-disc pl-5 mt-2 space-y-1 text-gray-800">
+                    <li>
+                      Changes are not synchronized
+                      automatically between accounts
+                    </li>
+                    <li>
+                      To edit a transferred transaction, you
+                      must update it separately in both
+                      accounts
+                    </li>
+                  </ul>
+                </>
+              }
+              confirmMessage={
+                isLoading ? 'Confirming...' : 'Confirm'
+              }
+              type="submit"
+              onConfirm={form.handleSubmit(onSubmit)}
+            />
+          ) : (
             <Button
-              onClick={() => {
-                form.reset();
-                if (isModal && onClose) {
-                  onClose();
-                } else {
-                  void navigate(-1);
-                }
-              }}
-              className="bg-red-500"
+              className="space-x-2"
+              type="submit"
               disabled={isLoading}
-              type="button"
             >
-              Cancel
+              {isLoading && (
+                <Loader className="animate-spin" />
+              )}
+              Submit
             </Button>
-            {transactionType === 'transfer' ? (
-              <CustomAlertDialog
-                isDisabled={isLoading}
-                trigger={
-                  <Button
-                    type="button"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? 'Submitting...' : 'Submit'}
-                  </Button>
-                }
-                title="Transfer Transaction"
-                description="You are about to transfer this transaction to another account."
-                body={
-                  <>
-                    <span className="font-semibold">
-                      Important notes:
-                    </span>
-                    <ul className="list-disc pl-5 mt-2 space-y-1 text-gray-800">
-                      <li>
-                        Changes are not synchronized
-                        automatically between accounts
-                      </li>
-                      <li>
-                        To edit a transferred transaction,
-                        you must update it separately in
-                        both accounts
-                      </li>
-                    </ul>
-                  </>
-                }
-                confirmMessage={
-                  isLoading ? 'Confirming...' : 'Confirm'
-                }
-                type="submit"
-                onConfirm={form.handleSubmit(onSubmit)}
-              />
-            ) : (
-              <Button
-                className="space-x-2"
-                type="submit"
-                disabled={isLoading}
-              >
-                {isLoading && (
-                  <Loader className="animate-spin" />
-                )}
-                Submit
-              </Button>
-            )}
-          </div>
+          )}
         </form>
       </Form>
     </main>
