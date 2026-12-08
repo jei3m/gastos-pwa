@@ -1,4 +1,8 @@
-import type { ElementType } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  type ElementType,
+} from 'react';
 import { Delete } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -60,7 +64,17 @@ export function AmountKeypad({
   disabled,
 }: AmountKeypadProps) {
   const isTouchDevice = useIsTouchDevice();
+
+  const keyClass =
+    'h-12 text-lg font-medium active:scale-95';
+
   const handleKey = (key: string) => {
+    if (key === '=') {
+      onEquals();
+      onOpenChange(false);
+      return;
+    }
+
     if (key === 'backspace') {
       return onChange(value.slice(0, -1));
     }
@@ -75,11 +89,40 @@ export function AmountKeypad({
     onChange(value + char);
   };
 
+  const onKeyDown = useEffectEvent(
+    (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey)
+        return;
+
+      const key =
+        {
+          '/': '÷',
+          '*': '×',
+          '-': '−',
+          Enter: '=',
+          Backspace: 'backspace',
+        }[event.key] ??
+        (/^[0-9.+]$/.test(event.key) ? event.key : null);
+      if (!key) return;
+
+      event.preventDefault();
+      handleKey(key);
+    }
+  );
+
+  useEffect(() => {
+    if (!open || disabled) return;
+
+    window.addEventListener('keydown', onKeyDown);
+    return () =>
+      window.removeEventListener('keydown', onKeyDown);
+  }, [open, disabled]);
+
   const body = (
     Header: ElementType,
     Title: ElementType
   ) => (
-    <Header className="p-4 pb-0 text-center md:gap-0.5">
+    <Header className="p-4 pb-0 text-center md:gap-0.5 overflow-x-auto">
       <Title className="'text-lg leading-none font-semibold mb-1'">
         {drawerTitle}
       </Title>
@@ -100,7 +143,7 @@ export function AmountKeypad({
           aria-label={
             key === 'backspace' ? 'Backspace' : undefined
           }
-          className="h-12 text-lg font-medium"
+          className={keyClass}
           onClick={() => handleKey(key)}
         >
           {key === 'backspace' ? (
@@ -115,7 +158,7 @@ export function AmountKeypad({
         variant="outline"
         disabled={disabled}
         aria-label="Clear"
-        className="col-span-2 h-12 text-lg font-medium"
+        className={`${keyClass} col-span-2`}
         onClick={() => onChange('')}
       >
         C
@@ -124,11 +167,8 @@ export function AmountKeypad({
         type="button"
         disabled={disabled}
         aria-label="Equals"
-        className="col-span-2 h-12 text-lg font-medium"
-        onClick={() => {
-          onEquals();
-          onOpenChange(false);
-        }}
+        className={`${keyClass} col-span-2`}
+        onClick={() => handleKey('=')}
       >
         =
       </Button>
