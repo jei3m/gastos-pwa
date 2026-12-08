@@ -47,7 +47,7 @@ export function AmountInput({
         required
         {...props}
         className={cn('caret-transparent', props.className)}
-        value={formatAmount(value)}
+        value={value ? formatAmount(value, false) : ''}
         onChange={(event) => {
           onExpressionChange?.('');
           onChange(event.target.value);
