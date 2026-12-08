@@ -37,27 +37,51 @@ interface DateTransactionCardProps {
     dateEnd: string,
     dateDisplay: string
   ) => void;
+  onTabChange?: (tab: string) => void;
   content?: ReactNode;
+  initialTab?: string;
+  initialDateStart?: string;
+  initialDateEnd?: string;
 }
+
+const parseLocalDate = (value?: string) => {
+  if (!value) return undefined;
+
+  const [year, month, day] = value.split('-').map(Number);
+  return new Date(year, month - 1, day);
+};
 
 function DateSelectCard({
   content,
   onDateRangeChange,
+  onTabChange,
+  initialTab,
+  initialDateStart,
+  initialDateEnd,
 }: DateTransactionCardProps) {
-  const [activeTab, setActiveTab] = useState('weekly');
-  const [currentDate, setCurrentDate] = useState(
-    // eslint-disable-next-line react/purity
-    new Date()
+  const [activeTab, setActiveTab] = useState(
+    initialTab ?? 'weekly'
   );
+  const [currentDate, setCurrentDate] = useState(() => {
+    const restoredDate = parseLocalDate(initialDateStart);
+    // eslint-disable-next-line react/purity
+    return restoredDate ?? new Date();
+  });
   const newDate = new Date(currentDate);
-  const [isCustomRange, setIsCustomRange] = useState(false);
+  const [isCustomRange, setIsCustomRange] = useState(
+    initialTab === ''
+  );
   const [datePickerOpen, setDatePickerOpen] =
     useState(false);
   const [dateRange, setDateRange] = useState<
     DateRange | undefined
-  >({
-    from: undefined,
-    to: undefined,
+  >(() => {
+    const from = parseLocalDate(initialDateStart);
+    const to = parseLocalDate(initialDateEnd);
+
+    return from && to
+      ? { from, to }
+      : { from: undefined, to: undefined };
   });
   const isMounted = useMounted();
 
@@ -228,17 +252,20 @@ function DateSelectCard({
 
   // Custom Date Range Handling
   const handleCancelCustomRange = (value?: string) => {
+    const nextTab = value || 'weekly';
     setIsCustomRange(false);
     setDateRange({
       from: undefined,
       to: undefined,
     });
-    setActiveTab(value || 'weekly');
+    setActiveTab(nextTab);
+    onTabChange?.(nextTab);
     setDatePickerOpen(false);
   };
   const handleApplyCustomRange = () => {
     if (dateRange?.from && dateRange?.to) {
       setActiveTab('');
+      onTabChange?.('');
       setIsCustomRange(true);
       setDatePickerOpen(false);
     }
@@ -329,7 +356,6 @@ function DateSelectCard({
               defaultValue="daily"
               value={activeTab}
               onValueChange={(value) => {
-                setActiveTab(value);
                 handleCancelCustomRange(value);
               }}
             >

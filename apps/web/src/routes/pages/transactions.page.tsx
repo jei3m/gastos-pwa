@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { TypographyH4 } from '@/components/custom/typography';
 import { useAccount } from '@/context/account-context';
@@ -21,11 +16,16 @@ import NoSelectedAccountDiv from '@/components/custom/no-selected-account-div';
 import { useScrollState } from '@/hooks/use-scroll-state';
 import { cn } from '@/lib/utils';
 import useDebounce from '@/hooks/use-debounce';
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import useSessionStorage from '@/hooks/use-session-storage';
+import { Button } from '@/components/ui/button';
 
 export default function TransactionsPage() {
-  const [searchFilter, setSearchFilter] = useState('');
+  const [searchFilter, setSearchFilter] = useSessionStorage(
+    'transactions:search',
+    ''
+  );
   const debouncedSearchTerm = useDebounce(
     searchFilter,
     300
@@ -163,6 +163,17 @@ export default function TransactionsPage() {
               }
               className="h-auto border-0 pl-8 bg-gray-200"
             />
+            {searchFilter && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setSearchFilter('')}
+                className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-gray-600"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            )}
           </div>
         </div>
 
