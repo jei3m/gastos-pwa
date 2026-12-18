@@ -41,6 +41,11 @@ export const getTransactionsQuery = () => {
 			LEFT JOIN user u
 				ON t.ref_user_id = u.id
 			WHERE (:searchTerm IS NULL OR t.note LIKE CONCAT('%', :searchTerm, '%'))
+				AND (
+					:transactionType IS NULL
+					OR (:transactionType = 'transfer' AND t.is_transfer = 1)
+					OR (t.type = :transactionType)
+				)
 			GROUP BY
 				t.id,
 				t.date,
@@ -126,6 +131,11 @@ export const getTransactionsCountQuery = () => {
 			LEFT JOIN categories c
 				ON t.ref_categories_id = c.id
 			WHERE (:searchTerm IS NULL OR t.note LIKE CONCAT('%', :searchTerm, '%'))
+				AND (
+					:transactionType IS NULL
+					OR (:transactionType = 'transfer' AND t.is_transfer = 1)
+					OR (t.type = :transactionType)
+				)
 			GROUP BY
 				t.id,
 				t.date,

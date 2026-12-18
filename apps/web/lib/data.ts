@@ -26,6 +26,16 @@ export const transactionTypes = [
   'Transfer',
 ];
 
+export const transactionTypeFilters = [
+  { label: 'All', value: 'all' },
+  { label: 'Expense', value: 'expense' },
+  { label: 'Income', value: 'income' },
+  { label: 'Transfer', value: 'transfer' },
+] as const;
+
+export type TransactionTypeFilter =
+  (typeof transactionTypeFilters)[number]['value'];
+
 export const accountTypes = ['All', 'Digital', 'Cash'];
 
 export const menuItems: DockItem[] = [

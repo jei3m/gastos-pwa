@@ -2,6 +2,7 @@ import {
   infiniteQueryOptions,
   queryOptions,
 } from '@tanstack/react-query';
+import type { TransactionTypeFilter } from '@/lib/data';
 import {
   fetchTransactionByID,
   fetchTransactions,
@@ -11,19 +12,22 @@ import {
 
 export function transactionsInfiniteQueryOptions(
   selectedAccountID: string | null,
-  searchTerm: string
+  searchTerm: string,
+  transactionType: TransactionTypeFilter = 'all'
 ) {
   return infiniteQueryOptions({
     queryKey: [
       'transactions',
       selectedAccountID,
       searchTerm,
+      transactionType,
     ],
     queryFn: ({ pageParam }) =>
       fetchTransactions(
         selectedAccountID,
         pageParam,
-        searchTerm
+        searchTerm,
+        transactionType
       ),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {
