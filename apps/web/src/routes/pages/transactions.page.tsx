@@ -20,12 +20,26 @@ import { Search, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import useSessionStorage from '@/hooks/use-session-storage';
 import { Button } from '@/components/ui/button';
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from '@/components/ui/toggle-group';
+import {
+  transactionTypeFilters,
+  type TransactionTypeFilter,
+} from '@/lib/data';
 
 export default function TransactionsPage() {
   const [searchFilter, setSearchFilter] = useSessionStorage(
     'transactions:search',
     ''
   );
+  const [typeFilter, setTypeFilter] =
+    useSessionStorage<TransactionTypeFilter>(
+      'transactions:type',
+      'all'
+    );
+
   const debouncedSearchTerm = useDebounce(
     searchFilter,
     300
@@ -55,7 +69,8 @@ export default function TransactionsPage() {
   } = useInfiniteQuery(
     transactionsInfiniteQueryOptions(
       selectedAccountID,
-      debouncedSearchTerm
+      debouncedSearchTerm,
+      typeFilter
     )
   );
 
@@ -148,12 +163,11 @@ export default function TransactionsPage() {
           isScrolled && isMobile && 'mt-[120px]'
         )}
       >
-        <div className="bg-white border-2 p-3 rounded-xl flex items-center justify-between">
-          <TypographyH4>Transactions</TypographyH4>
-          <div className="relative w-48 md:w-64">
+        <div className="flex flex-col gap-2">
+          <div className="relative">
             <Search
-              className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"
-              size={18}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              size={22}
             />
             <Input
               placeholder="Search by note..."
@@ -161,7 +175,7 @@ export default function TransactionsPage() {
               onChange={(e) =>
                 setSearchFilter(e.target.value)
               }
-              className="h-auto border-0 pl-8 bg-gray-200"
+              className="pl-10 h-12 md:h-12 rounded-xl"
             />
             {searchFilter && (
               <Button
@@ -175,6 +189,29 @@ export default function TransactionsPage() {
               </Button>
             )}
           </div>
+          <ToggleGroup
+            variant="outline"
+            spacing={2}
+            value={[typeFilter]}
+            onValueChange={(value) =>
+              setTypeFilter(
+                transactionTypeFilters.find(
+                  (type) => type.value === value[0]
+                )?.value ?? 'all'
+              )
+            }
+            className="w-full gap-2"
+          >
+            {transactionTypeFilters.map((type) => (
+              <ToggleGroupItem
+                key={type.value}
+                value={type.value}
+                className="h-10 flex-1 rounded-full"
+              >
+                {type.label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </div>
 
         {!selectedAccountID ? (
@@ -208,8 +245,9 @@ export default function TransactionsPage() {
                   No Transactions
                 </TypographyH4>
                 <p className="text-gray-500 text-sm text-center">
-                  {debouncedSearchTerm
-                    ? 'No transactions were found with your search query'
+                  {debouncedSearchTerm ||
+                  typeFilter !== 'all'
+                    ? 'No transactions were found with your search query or filter'
                     : 'Start by adding your first transaction'}
                 </p>
               </div>

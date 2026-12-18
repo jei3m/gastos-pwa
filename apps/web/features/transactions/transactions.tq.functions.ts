@@ -1,4 +1,5 @@
 import { apiFetch, toSearchParams } from '@/lib/api';
+import type { TransactionTypeFilter } from '@/lib/data';
 import type {
   CategoryTransactionsPage,
   CreateTransaction,
@@ -32,12 +33,14 @@ export const createTransaction = async (
 export const fetchTransactions = async (
   selectedAccountID: string | null,
   page: number,
-  searchTerm: string
+  searchTerm: string,
+  transactionType: TransactionTypeFilter
 ) => {
   const query = toSearchParams({
     accountID: selectedAccountID,
     page,
     searchTerm,
+    type: transactionType,
   });
 
   const res = await apiFetch<TransactionData>(
