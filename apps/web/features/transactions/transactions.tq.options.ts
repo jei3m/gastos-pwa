@@ -13,7 +13,7 @@ import {
 export function transactionsInfiniteQueryOptions(
   selectedAccountID: string | null,
   searchTerm: string,
-  transactionType: TransactionTypeFilter
+  transactionType: TransactionTypeFilter = 'all'
 ) {
   return infiniteQueryOptions({
     queryKey: [
