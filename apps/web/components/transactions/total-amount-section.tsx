@@ -81,19 +81,19 @@ export default function TotalAmountSection({
         <CardContent className="space-y-2">
           <div className="flex flex-col">
             <div className="flex flex-row items-center">
-              <h3 className="text-gray-600 font-normal text-lg md:text-xl">
-                Balance
-              </h3>
+              <div className="text-gray-600 font-normal text-md md:text-lg">
+                Remaining Balance
+              </div>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setHideBalance(!hideBalance)}
-                className="h-8 w-8 text-gray-600"
+                className="h-7 w-7 text-gray-600"
               >
                 {hideBalance ? (
-                  <EyeOff className="h-4 w-4" />
+                  <EyeOff className="size-4" />
                 ) : (
-                  <Eye className="h-4 w-4" />
+                  <Eye className="size-4" />
                 )}
               </Button>
             </div>
@@ -102,14 +102,14 @@ export default function TotalAmountSection({
                 <Skeleton className="h-10 md:h-12 w-[50%] bg-gray-300" />
               </h1>
             ) : (
-              <h1 className="text-2xl md:text-3xl font-extrabold">
+              <div className="text-2xl md:text-3xl font-extrabold">
                 PHP{' '}
                 {hideBalance
                   ? '********'
                   : formatAmount(
                       account?.totalBalance || 0
                     )}
-              </h1>
+              </div>
             )}
           </div>
           {(!isMobile || !isScrolled) && (
