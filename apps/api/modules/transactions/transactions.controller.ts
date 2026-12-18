@@ -92,6 +92,7 @@ export const getTransactionsCount = async (
       {
         userID: req.userID,
         accountID,
+        transactionType: null,
       }
     );
 
@@ -119,6 +120,13 @@ export const getTransactions = async (
     const searchTerm = req.query.searchTerm as
       | string
       | undefined;
+    const type = req.query.type as string | undefined;
+    const transactionType =
+      type === 'expense' ||
+      type === 'income' ||
+      type === 'transfer'
+        ? type
+        : null;
     const page = parseInt(
       (req.query.page as string) || '1',
       10
@@ -137,6 +145,7 @@ export const getTransactions = async (
       userID,
       accountID,
       searchTerm,
+      transactionType,
     });
 
     const [rows] = await db.query<RowDataPacket[]>(
@@ -147,6 +156,7 @@ export const getTransactions = async (
         limit,
         offset,
         searchTerm,
+        transactionType,
       }
     );
 
