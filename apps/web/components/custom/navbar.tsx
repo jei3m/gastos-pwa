@@ -2,13 +2,21 @@ import { Link } from 'react-router';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { TypographyH3 } from '@/components/custom/typography';
 import AccountSelector from './account-selector';
+import { cn } from '@/lib/utils';
 
 function Navbar() {
   const isMobile = useIsMobile();
 
   return (
-    <div className="pb-12 md:pb-14">
-      <nav className="fixed top-0 z-10 flex h-[50px] w-full items-center justify-between border-b-2 bg-white p-2">
+    <div className="sticky top-0 z-10 h-12 md:h-14 md:pr-3">
+      <nav
+        className={cn(
+          'flex h-[50px] w-full items-center justify-between bg-white p-2',
+          isMobile
+            ? 'border-b-2'
+            : 'border-l-2 border-r-2 border-b-2 rounded-bl-xl rounded-br-xl'
+        )}
+      >
         <Link
           to="/transactions"
           className="flex items-center space-x-2"
