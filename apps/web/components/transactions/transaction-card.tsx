@@ -49,6 +49,22 @@ function TransactionCard({
           )}
         </span>
         <div className="flex items-center gap-2">
+          <span
+            className={cn(
+              transaction.total.startsWith('-')
+                ? 'text-red-500'
+                : 'text-primary',
+              'text-md'
+            )}
+          >
+            PHP
+            {transaction.total.startsWith('-')
+              ? ' '
+              : Number.parseFloat(transaction.total) > 0
+                ? ' +'
+                : ' '}
+            {formatAmount(transaction.total)}
+          </span>
           <Popover>
             <PopoverTrigger>
               <Info
@@ -80,22 +96,6 @@ function TransactionCard({
               </div>
             </PopoverContent>
           </Popover>
-          <span
-            className={cn(
-              transaction.total.startsWith('-')
-                ? 'text-red-500'
-                : 'text-primary',
-              'text-md'
-            )}
-          >
-            PHP
-            {transaction.total.startsWith('-')
-              ? ' '
-              : Number.parseFloat(transaction.total) > 0
-                ? ' +'
-                : ' '}
-            {formatAmount(transaction.total)}
-          </span>
         </div>
       </div>
       <Card className="p-[10px]">

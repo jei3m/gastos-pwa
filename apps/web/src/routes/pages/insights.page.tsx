@@ -108,9 +108,9 @@ export default function InsightsPage() {
           <>
             <div className="flex flex-col gap-2">
               <div className="flex flex-col">
-                <h3 className="text-gray-600 font-normal text-lg md:text-xl">
-                  Balance
-                </h3>
+                <div className="text-gray-600 font-normal text-md md:text-lg">
+                  Computed Balance
+                </div>
                 <h1 className="text-2xl md:text-3xl font-extrabold">
                   {isPending ? (
                     <Skeleton className="h-[30px] w-[140px] bg-gray-300" />
@@ -183,17 +183,17 @@ export default function InsightsPage() {
           onValueChange={setCategoryType}
         >
           <div className="flex flex-row justify-between items-center w-full">
-            <TypographyH4>Breakdown</TypographyH4>
-            <TabsList className="border-black border-2 p-1">
+            <TabsList className="h-10 w-full border-black border-2 p-1">
               {categoryTypes.map((type, index) => (
                 <TabsTrigger
                   value={type.toLowerCase()}
                   key={index}
-                  className={`${
+                  className={cn(
                     type === 'Expense'
                       ? 'data-active:bg-red-400'
-                      : 'data-active:bg-green-300'
-                  }`}
+                      : 'data-active:bg-green-300',
+                    'text-md'
+                  )}
                 >
                   {type}
                 </TabsTrigger>
@@ -201,6 +201,13 @@ export default function InsightsPage() {
             </TabsList>
           </div>
         </Tabs>
+      </section>
+
+      <section
+        className={cn(
+          'flex flex-col space-y-2 md:space-y-4 px-3'
+        )}
+      >
         {!selectedAccountID ? (
           <NoSelectedAccountDiv data="categories" />
         ) : isPending ? (
