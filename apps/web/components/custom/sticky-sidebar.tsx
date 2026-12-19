@@ -31,7 +31,7 @@ export default function StickySidebar() {
                 to={item.route}
                 className={cn(
                   'flex items-center gap-2 rounded-md px-2 py-2 text-sm text-foreground transition-colors hover:bg-muted-foreground/20',
-                  isActive && 'bg-muted-foreground/20'
+                  isActive && 'bg-gray-300'
                 )}
               >
                 <item.icon className="h-4 w-4" />
