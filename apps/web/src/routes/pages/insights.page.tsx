@@ -9,7 +9,6 @@ import {
   TabsTrigger,
 } from '@/components/ui/tabs';
 import { ArrowDown, ArrowUp, Inbox } from 'lucide-react';
-import { TypographyH4 } from '@/components/custom/typography';
 import { useAccount } from '@/context/account-context';
 import DateSelectCard from '@/components/custom/date-select-card';
 import PulseLoader from '@/components/custom/pulse-loader';
@@ -98,85 +97,80 @@ export default function InsightsPage() {
         isMobile ? 'h-screen pb-29' : 'pb-4'
       )}
     >
-      <DateSelectCard
-        initialTab={period}
-        initialDateStart={dateStart}
-        initialDateEnd={dateEnd}
-        onTabChange={setPeriod}
-        onDateRangeChange={handleDateRangeChange}
-        content={
-          <>
-            <div className="flex flex-col gap-2">
-              <div className="flex flex-col">
-                <div className="text-gray-600 font-normal text-md md:text-lg">
-                  Computed Balance
+      <section className="pt-2 md:pt-4 px-3 space-y-2">
+        <DateSelectCard
+          initialTab={period}
+          initialDateStart={dateStart}
+          initialDateEnd={dateEnd}
+          onTabChange={setPeriod}
+          onDateRangeChange={handleDateRangeChange}
+          content={
+            <>
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-col">
+                  <div className="text-gray-600 font-normal text-md md:text-lg">
+                    Computed Balance
+                  </div>
+                  <h1 className="text-2xl md:text-3xl font-extrabold">
+                    {isPending ? (
+                      <Skeleton className="h-[30px] w-[140px] bg-gray-300" />
+                    ) : (
+                      `PHP ${formatAmount(calculateBalance())}`
+                    )}
+                  </h1>
                 </div>
-                <h1 className="text-2xl md:text-3xl font-extrabold">
-                  {isPending ? (
-                    <Skeleton className="h-[30px] w-[140px] bg-gray-300" />
-                  ) : (
-                    `PHP ${formatAmount(calculateBalance())}`
-                  )}
-                </h1>
-              </div>
-              <div className="w-full flex space-x-2">
-                <div
-                  className="
+                <div className="w-full flex space-x-2">
+                  <div
+                    className="
 								bg-primary 
 								w-[50%] flex flex-row
 								justify-between items-center text-white
 								border-2 rounded-xl h-16 container p-2"
-                >
-                  <div>
-                    <ArrowDown size={32} />
-                  </div>
-                  <div className="text-right -space-y-1">
-                    <div className="text-md md:text-lg">
-                      Income
+                  >
+                    <div>
+                      <ArrowDown size={32} />
                     </div>
-                    <div className="text-xl md:text-2xl font-bold">
-                      {isPending ? (
-                        <Skeleton className="h-[30px] w-[100px] bg-green-300" />
-                      ) : (
-                        `${totalIncome.toLocaleString()}`
-                      )}
+                    <div className="text-right -space-y-1">
+                      <div className="text-md md:text-lg">
+                        Income
+                      </div>
+                      <div className="text-xl md:text-2xl font-bold">
+                        {isPending ? (
+                          <Skeleton className="h-[30px] w-[100px] bg-green-300" />
+                        ) : (
+                          `${totalIncome.toLocaleString()}`
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div
-                  className="
+                  <div
+                    className="
 								bg-red-500
 								w-[50%] flex flex-row
 								justify-between items-center text-white
 								border-2 rounded-xl h-16 container p-2"
-                >
-                  <div>
-                    <ArrowUp size={32} />
-                  </div>
-                  <div className="text-right -space-y-1">
-                    <div className="text-md md:text-lg">
-                      Expense
+                  >
+                    <div>
+                      <ArrowUp size={32} />
                     </div>
-                    <div className="text-xl md:text-2xl font-bold">
-                      {isPending ? (
-                        <Skeleton className="h-[30px] w-[100px] bg-red-300" />
-                      ) : (
-                        `${totalExpense.toLocaleString()}`
-                      )}
+                    <div className="text-right -space-y-1">
+                      <div className="text-md md:text-lg">
+                        Expense
+                      </div>
+                      <div className="text-xl md:text-2xl font-bold">
+                        {isPending ? (
+                          <Skeleton className="h-[30px] w-[100px] bg-red-300" />
+                        ) : (
+                          `${totalExpense.toLocaleString()}`
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </>
-        }
-      />
-
-      <section
-        className={cn(
-          'flex flex-col space-y-2 md:space-y-4 px-3'
-        )}
-      >
+            </>
+          }
+        />
         <Tabs
           defaultValue="expense"
           value={categoryType}
@@ -204,9 +198,7 @@ export default function InsightsPage() {
       </section>
 
       <section
-        className={cn(
-          'flex flex-col space-y-2 md:space-y-4 px-3'
-        )}
+        className={cn('flex flex-col space-y-2 px-3')}
       >
         {!selectedAccountID ? (
           <NoSelectedAccountDiv data="categories" />
@@ -220,39 +212,34 @@ export default function InsightsPage() {
             dateEnd={dateEnd}
           />
         )}
-      </section>
 
-      <section
-        className={cn(
-          'flex flex-col space-y-2 md:space-y-4 px-3 mb-2'
-        )}
-      >
-        <TypographyH4>Categories</TypographyH4>
-        {!selectedAccountID ? (
-          <NoSelectedAccountDiv data="categories" />
-        ) : isPending ? (
-          <PulseLoader />
-        ) : categories && categories.length > 0 ? (
-          <div className="grid grid-cols-2 gap-2 md:gap-4">
-            {categories.map((category) => (
-              <CategoryCard
-                key={category.id}
-                category={category}
-                hideAmount={false}
-                isEdit={false}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center py-10 gap-2 text-muted-foreground">
-            <div>
-              <Inbox size={80} strokeWidth={1.5} />
+        <div>
+          {!selectedAccountID ? (
+            <NoSelectedAccountDiv data="categories" />
+          ) : isPending ? (
+            <PulseLoader />
+          ) : categories && categories.length > 0 ? (
+            <div className="grid grid-cols-2 gap-2">
+              {categories.map((category) => (
+                <CategoryCard
+                  key={category.id}
+                  category={category}
+                  hideAmount={false}
+                  isEdit={false}
+                />
+              ))}
             </div>
-            <p className="text-sm text-center">
-              No {categoryType} activity for this period
-            </p>
-          </div>
-        )}
+          ) : (
+            <div className="flex flex-col items-center justify-center py-10 gap-2 text-muted-foreground">
+              <div>
+                <Inbox size={80} strokeWidth={1.5} />
+              </div>
+              <p className="text-sm text-center">
+                No {categoryType} activity for this period
+              </p>
+            </div>
+          )}
+        </div>
       </section>
     </main>
   );
