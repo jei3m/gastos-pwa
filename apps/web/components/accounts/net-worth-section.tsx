@@ -81,7 +81,7 @@ export function NetWorthSection({
                 >
                   <AccordionTrigger className="py-0 hover:no-underline">
                     <span className="text-sm md:text-md font-normal text-gray-600">
-                      Accross {accounts.length}{' '}
+                      Across {accounts.length}{' '}
                       {shares.length > 1
                         ? 'accounts '
                         : 'account '}
