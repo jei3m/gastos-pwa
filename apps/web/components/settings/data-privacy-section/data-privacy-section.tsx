@@ -12,20 +12,22 @@ export default function DataPrivacySection({
 }: IDataPrivacySection) {
   return (
     <section className="space-y-2 md:space-y-4">
-      <div className="text-md font-semibold mb-2">
-        Data &amp; Privacy
+      <div className="flex flex-col gap-1">
+        <div className="text-md font-semibold">
+          Data &amp; Privacy
+        </div>
+        <Card>
+          <CardContent className="flex flex-col gap-2 md:gap-3">
+            <ExportDataItem
+              isSessionPending={isSessionPending}
+            />
+            <Separator />
+            <ManageSessionsItem
+              isSessionPending={isSessionPending}
+            />
+          </CardContent>
+        </Card>
       </div>
-      <Card>
-        <CardContent className="flex flex-col gap-2 md:gap-3">
-          <ExportDataItem
-            isSessionPending={isSessionPending}
-          />
-          <Separator />
-          <ManageSessionsItem
-            isSessionPending={isSessionPending}
-          />
-        </CardContent>
-      </Card>
     </section>
   );
 }
