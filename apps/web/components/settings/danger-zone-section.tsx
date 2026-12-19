@@ -4,7 +4,6 @@ import { toast } from '@/lib/toast';
 import { Card, CardContent } from '@/components/ui/card';
 import CustomAlertDialog from '@/components/custom/custom-alert-dialog';
 import { authClient } from '@/lib/auth/auth-client';
-import { TypographyH4 } from '@/components/custom/typography';
 import { Button } from '@/components/ui/button';
 import { Trash } from 'lucide-react';
 
@@ -44,9 +43,9 @@ export default function DangerZoneSection() {
 
   return (
     <section className="space-y-2 md:space-y-4 mb-4">
-      <TypographyH4 className="font-semibold">
+      <div className="text-md font-semibold mb-2">
         Danger Zone
-      </TypographyH4>
+      </div>
       <Card>
         <CardContent>
           <div className="flex flex-row items-center justify-between">

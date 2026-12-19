@@ -1,4 +1,3 @@
-import { TypographyH4 } from '../../custom/typography';
 import { Card, CardContent } from '../../ui/card';
 import { Separator } from '../../ui/separator';
 import ManageSessionsItem from './manage-sessions-item';
@@ -13,9 +12,9 @@ export default function DataPrivacySection({
 }: IDataPrivacySection) {
   return (
     <section className="space-y-2 md:space-y-4">
-      <TypographyH4 className="font-semibold">
+      <div className="text-md font-semibold mb-2">
         Data &amp; Privacy
-      </TypographyH4>
+      </div>
       <Card>
         <CardContent className="flex flex-col gap-2 md:gap-3">
           <ExportDataItem
