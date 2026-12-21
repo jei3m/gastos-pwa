@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import mysql from 'mysql2/promise';
+import { normalizeCa } from './normalize-ca';
 
 export const isProduction =
   process.env.NODE_ENV === 'production';
@@ -32,7 +33,7 @@ export const db = mysql.createPool({
   idleTimeout: 60000,
   decimalNumbers: true,
   ssl: {
-    ca: process.env.MYSQL_CA_CERT,
-    rejectUnauthorized: true, // Do not set to false
+    ca: normalizeCa(process.env.MYSQL_CA_CERT),
+    rejectUnauthorized: true,
   },
 });
