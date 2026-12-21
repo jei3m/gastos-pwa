@@ -1,4 +1,3 @@
-import { TypographyH4 } from '../../custom/typography';
 import { Card, CardContent } from '../../ui/card';
 import { Separator } from '../../ui/separator';
 import ManageSessionsItem from './manage-sessions-item';
@@ -13,20 +12,22 @@ export default function DataPrivacySection({
 }: IDataPrivacySection) {
   return (
     <section className="space-y-2 md:space-y-4">
-      <TypographyH4 className="font-semibold">
-        Data &amp; Privacy
-      </TypographyH4>
-      <Card>
-        <CardContent className="flex flex-col gap-2 md:gap-3">
-          <ExportDataItem
-            isSessionPending={isSessionPending}
-          />
-          <Separator />
-          <ManageSessionsItem
-            isSessionPending={isSessionPending}
-          />
-        </CardContent>
-      </Card>
+      <div className="flex flex-col gap-1">
+        <div className="text-md font-semibold">
+          Data &amp; Privacy
+        </div>
+        <Card>
+          <CardContent className="flex flex-col gap-2 md:gap-3">
+            <ExportDataItem
+              isSessionPending={isSessionPending}
+            />
+            <Separator />
+            <ManageSessionsItem
+              isSessionPending={isSessionPending}
+            />
+          </CardContent>
+        </Card>
+      </div>
     </section>
   );
 }

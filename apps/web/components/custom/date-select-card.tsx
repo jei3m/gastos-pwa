@@ -284,129 +284,120 @@ function DateSelectCard({
   }
 
   return (
-    <section
-      className={`
-        transition-all
-        ease-in-out pt-2 md:pt-4 px-3
-      `}
-    >
-      <Card
-        className={`border-2 mt-0'
+    <Card
+      className={`border-2 mt-0'
         `}
-      >
-        <CardHeader
-          className="flex
+    >
+      <CardHeader
+        className="flex
           flex-col
           justify-center
           items-center -mt-2"
-        >
-          <div className="flex justify-center items-center gap-x-2">
-            {/* Date Range Selection */}
-            <Popover
-              open={datePickerOpen}
-              onOpenChange={setDatePickerOpen}
+      >
+        <div className="flex justify-center items-center gap-x-2">
+          {/* Date Range Selection */}
+          <Popover
+            open={datePickerOpen}
+            onOpenChange={setDatePickerOpen}
+          >
+            <PopoverTrigger
+              nativeButton={false}
+              render={
+                <div
+                  className={`${isCustomRange ? 'bg-green-300' : ''} p-[3px] flex justify-center items-center rounded-sm`}
+                />
+              }
             >
-              <PopoverTrigger
-                nativeButton={false}
-                render={
-                  <div
-                    className={`${isCustomRange ? 'bg-green-300' : ''} p-[3px] flex justify-center items-center rounded-sm`}
-                  />
-                }
-              >
-                <CalendarIcon />
-              </PopoverTrigger>
-              <PopoverContent
-                className="w-auto overflow-hidden p-0"
-                align="start"
-              >
-                <div className="p-0 flex flex-col">
-                  <Calendar
-                    mode="range"
-                    disabled={(date) => date > new Date()}
-                    selected={dateRange}
-                    onSelect={(range) =>
-                      setDateRange(range)
+              <CalendarIcon />
+            </PopoverTrigger>
+            <PopoverContent
+              className="w-auto overflow-hidden p-0"
+              align="start"
+            >
+              <div className="p-0 flex flex-col">
+                <Calendar
+                  mode="range"
+                  disabled={(date) => date > new Date()}
+                  selected={dateRange}
+                  onSelect={(range) => setDateRange(range)}
+                />
+                <div className="p-2 flex gap-2 -mt-3">
+                  <Button
+                    size="sm"
+                    onClick={() =>
+                      handleCancelCustomRange()
                     }
-                  />
-                  <div className="p-2 flex gap-2 -mt-3">
-                    <Button
-                      size="sm"
-                      onClick={() =>
-                        handleCancelCustomRange()
-                      }
-                      className="flex-1 bg-red-500 text-xs"
-                    >
-                      {isCustomRange ? 'Clear' : 'Cancel'}
-                    </Button>
-                    <Button
-                      size="sm"
-                      onClick={handleApplyCustomRange}
-                      className="flex-1 text-xs"
-                    >
-                      Apply
-                    </Button>
-                  </div>
-                </div>
-              </PopoverContent>
-            </Popover>
-
-            {/* Tabs Selection */}
-            <Tabs
-              defaultValue="daily"
-              value={activeTab}
-              onValueChange={(value) => {
-                handleCancelCustomRange(value);
-              }}
-            >
-              <TabsList className="bg-white">
-                {tabItems.map((item, index) => (
-                  <TabsTrigger
-                    value={item.value}
-                    key={index}
-                    className="md:text-md"
+                    className="flex-1 bg-red-500 text-xs"
                   >
-                    {/* Capitalized first letter of item.value */}
-                    {item.value.charAt(0).toUpperCase() +
-                      item.value.slice(1)}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          </div>
+                    {isCustomRange ? 'Clear' : 'Cancel'}
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={handleApplyCustomRange}
+                    className="flex-1 text-xs"
+                  >
+                    Apply
+                  </Button>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
 
-          {/* Date Display and Date Change */}
-          <div className="w-full md:mt-1">
-            <div
-              className="flex
+          {/* Tabs Selection */}
+          <Tabs
+            defaultValue="daily"
+            value={activeTab}
+            onValueChange={(value) => {
+              handleCancelCustomRange(value);
+            }}
+          >
+            <TabsList className="bg-white">
+              {tabItems.map((item, index) => (
+                <TabsTrigger
+                  value={item.value}
+                  key={index}
+                  className="md:text-md"
+                >
+                  {/* Capitalized first letter of item.value */}
+                  {item.value.charAt(0).toUpperCase() +
+                    item.value.slice(1)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </div>
+
+        {/* Date Display and Date Change */}
+        <div className="w-full md:mt-1">
+          <div
+            className="flex
                 justify-between
                 items-center
                 font-semibold"
-            >
-              <ChevronLeft
-                className={`cursor-pointer ${disabled.prev && 'opacity-50'}`}
-                onClick={() => handleDateChange('prev')}
-              />
-              <span className="text-base md:text-lg">
-                {dateDisplay}
-              </span>
-              <ChevronRight
-                className={`cursor-pointer ${disabled.next && 'opacity-50'}`}
-                onClick={() => handleDateChange('next')}
-              />
-            </div>
+          >
+            <ChevronLeft
+              className={`cursor-pointer ${disabled.prev && 'opacity-50'}`}
+              onClick={() => handleDateChange('prev')}
+            />
+            <span className="text-base md:text-lg">
+              {dateDisplay}
+            </span>
+            <ChevronRight
+              className={`cursor-pointer ${disabled.next && 'opacity-50'}`}
+              onClick={() => handleDateChange('next')}
+            />
           </div>
-        </CardHeader>
-        {content && (
-          <>
-            <Separator />
-            <CardContent className="flex flex-col gap-y-2">
-              {content}
-            </CardContent>
-          </>
-        )}
-      </Card>
-    </section>
+        </div>
+      </CardHeader>
+      {content && (
+        <>
+          <Separator />
+          <CardContent className="flex flex-col gap-y-2">
+            {content}
+          </CardContent>
+        </>
+      )}
+    </Card>
   );
 }
 

@@ -6,6 +6,7 @@ env:
   MYSQL_USER_PROD: ${{ secrets.MYSQL_USER_PROD }}
   MYSQL_PASSWORD_PROD: ${{ secrets.MYSQL_PASSWORD_PROD }}
   MYSQL_DATABASE_PROD: ${{ secrets.MYSQL_DATABASE_PROD }}
+  MYSQL_CA_CERT: ${{ secrets.MYSQL_CA_CERT }}
 
 on:
   push:

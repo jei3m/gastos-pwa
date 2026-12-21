@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import PulseLoader from '@/components/custom/pulse-loader';
-import { TypographyH4 } from '@/components/custom/typography';
 import { accountsQueryOptions } from '@/features/accounts/accounts.tq.options';
 import { useQuery } from '@tanstack/react-query';
 import type { Account } from '@/features/accounts/accounts.interface';
@@ -131,38 +130,30 @@ export default function AccountsPage() {
       />
 
       <section className="flex flex-col space-y-4 md:space-y-6 px-3 mb-2">
-        <div className="bg-white border-2 p-3 rounded-xl flex items-center justify-between">
-          <TypographyH4>Accounts</TypographyH4>
-          <div className="relative w-54 md:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              ref={searchInputRef}
-              value={searchQuery}
-              onChange={(event) =>
-                handleSearchChange(event.target.value)
-              }
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') {
-                  setSearchQuery('');
-                  event.currentTarget.blur();
-                }
-              }}
-              placeholder="Search by name..."
-              aria-label="Search accounts"
-              className="px-8 border-0 bg-gray-200"
-            />
-            {searchQuery && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={clearSearch}
-                className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-gray-600"
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
+        <div className="relative">
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            size={22}
+          />
+          <Input
+            placeholder="Search by account name..."
+            value={searchQuery}
+            onChange={(event) =>
+              handleSearchChange(event.target.value)
+            }
+            className="pl-10 h-12 md:h-12 rounded-xl"
+          />
+          {searchQuery && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={clearSearch}
+              className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-gray-600"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          )}
         </div>
 
         {isAccountsLoading || !accounts ? (

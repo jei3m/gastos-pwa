@@ -2,7 +2,6 @@ import { createElement } from 'react';
 import type { Category } from '@/features/categories/categories.interface';
 import { Card, CardContent } from '@/components/ui/card';
 import { getIconById } from '@/lib/icons';
-import { TypographyH5 } from '@/components/custom/typography';
 import { formatAmount } from '@/lib/amount';
 import { Link, useSearchParams } from 'react-router';
 import { SquareDashed } from 'lucide-react';
@@ -66,19 +65,19 @@ export default function CategoryCard({
                 }
               )}
             </div>
-            <div className="flex-1 min-w-0">
-              <TypographyH5 className="font-semibold truncate">
+            <div className="flex-1 min-w-0 text-sm md:text-md">
+              <div className="font-semibold truncate">
                 {category.name}
-              </TypographyH5>
+              </div>
               {showDescription && (
-                <div className="text-xs sm:text-sm md:text-lg truncate w-full">
+                <div className="truncate w-full">
                   {category.description || ''}
                 </div>
               )}
               {!hideAmount && (
                 <div
                   className={cn(
-                    'text-xs sm:text-sm md:text-lg font-semibold',
+                    'font-semibold',
                     isExpense(category.type)
                       ? 'text-red-500'
                       : 'text-primary'
