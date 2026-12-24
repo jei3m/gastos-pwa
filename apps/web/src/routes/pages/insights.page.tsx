@@ -198,7 +198,7 @@ export default function InsightsPage() {
       </section>
 
       <section
-        className={cn('flex flex-col space-y-2 px-3')}
+        className={cn('flex flex-col space-y-2 px-3 mb-2')}
       >
         {!selectedAccountID ? (
           <NoSelectedAccountDiv data="categories" />
