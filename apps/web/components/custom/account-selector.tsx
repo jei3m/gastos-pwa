@@ -10,6 +10,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useAccount } from '@/context/account-context';
+import type { Account } from '@/features/accounts/accounts.interface';
+import { formatAmount } from '@/lib/amount';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 
@@ -51,6 +53,37 @@ export default function AccountSelector() {
       !pathname.startsWith('/transactions/add'),
   ].includes(true);
 
+  const renderAccount = (
+    account: Account,
+    showAmountAndType: boolean = true
+  ) => (
+    <div className="flex min-w-0 flex-col items-start gap-0.5 text-left whitespace-normal">
+      <span className="flex max-w-full items-center gap-1">
+        <span
+          className={cn(
+            'truncate text-sm md:text-lg leading-tight ',
+            showAmountAndType
+              ? 'font-semibold'
+              : 'font-normal'
+          )}
+        >
+          {account.name}
+        </span>
+        {Boolean(account.isShared) && (
+          <span className="shrink-0 text-xs md:text-sm font-medium text-foreground/60 ">
+            (Shared)
+          </span>
+        )}
+      </span>
+      {showAmountAndType && (
+        <span className="text-sm md:text-md leading-tight text-foreground/70">
+          PHP {formatAmount(account.totalBalance, true)}
+          {!isMobile && ` · ${account.type}`}
+        </span>
+      )}
+    </div>
+  );
+
   return (
     <Select
       open={open}
@@ -61,33 +94,28 @@ export default function AccountSelector() {
     >
       <SelectTrigger
         className={cn(
-          `
-          w-[180px]
-          bg-primary
-          min-w-[120px]
-          text-sm`,
-          isMobile ? 'w-auto' : 'w-full'
+          'bg-primary py-2 text-foreground',
+          '*:data-[slot=select-value]:items-start *:data-[slot=select-value]:line-clamp-none',
+          "[&_svg:not([class*='text-'])]:text-foreground/70",
+          'h-auto data-[size=default]:h-auto',
+          isMobile
+            ? 'min-w-[120px] max-w-[160px]'
+            : 'min-w-[120px] w-full'
         )}
       >
         <SelectValue placeholder="Accounts">
           {(value) => {
             if (!value) {
               return (
-                <span className="text-muted-foreground">
+                <span className="text-sm text-foreground/70 md:text-base">
                   Accounts
                 </span>
               );
             }
             if (selectedAccount) {
-              return (
-                <>
-                  {selectedAccount.name}
-                  {Boolean(selectedAccount.isShared) && (
-                    <span className="-ml-1 text-xs text-muted-foreground">
-                      (Shared)
-                    </span>
-                  )}
-                </>
+              return renderAccount(
+                selectedAccount,
+                isMobile ? false : true
               );
             }
             return null;
@@ -95,11 +123,11 @@ export default function AccountSelector() {
         </SelectValue>
       </SelectTrigger>
 
-      <SelectContent>
+      <SelectContent className="max-sm:w-full max-sm:max-w-[160px]">
         <SelectGroup>
           {isAccountsLoading ? (
             <div className="flex flex-col justify-center items-center">
-              <Loader className="mt-1 mb-1 h-6 w-6 animate-spin text-gray-600" />
+              <Loader className="mt-1 mb-1 h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : (
             <>
@@ -110,12 +138,7 @@ export default function AccountSelector() {
                       key={account.id}
                       value={account.id}
                     >
-                      {account.name}
-                      {Boolean(account.isShared) && (
-                        <span className="-ml-1 text-xs text-muted-foreground">
-                          (Shared)
-                        </span>
-                      )}
+                      {renderAccount(account)}
                     </SelectItem>
                   ))}
                 </>

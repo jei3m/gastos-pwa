@@ -152,8 +152,8 @@ export default function CategoryTransactionsPage() {
     <main
       ref={scrollRef}
       className={cn(
-        'flex flex-col space-y-4 md:space-y-6 overflow-y-auto',
-        isMobile ? 'h-screen pb-29' : 'pb-4'
+        'h-screen flex flex-col space-y-4 md:space-y-6 overflow-y-auto',
+        isMobile ? 'pb-29' : 'pb-4'
       )}
     >
       <section
