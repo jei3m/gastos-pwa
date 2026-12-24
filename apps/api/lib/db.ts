@@ -32,8 +32,10 @@ export const db = mysql.createPool({
   maxIdle: 10,
   idleTimeout: 60000,
   decimalNumbers: true,
-  ssl: {
-    ca: normalizeCa(process.env.MYSQL_CA_CERT),
-    rejectUnauthorized: true,
-  },
+  ...(isProduction && {
+    ssl: {
+      ca: normalizeCa(process.env.MYSQL_CA_CERT),
+      rejectUnauthorized: true,
+    },
+  }),
 });
