@@ -10,11 +10,13 @@ export default function PagesLayout() {
   return (
     <Suspense fallback={<Loader />}>
       <div className="w-full">
-        <div className="mx-auto w-full px-0 md:px-4 lg:max-w-[904px]">
-          <Navbar />
-          <div className="grid grid-cols-1 gap-0 md:gap-3 lg:grid-cols-[260px_minmax(0,600px)]">
+        <div className="mx-auto w-full px-0 md:px-4">
+          <div className="md:hidden">
+            <Navbar />
+          </div>
+          <div className="grid grid-cols-1 gap-0 md:gap-3 lg:grid-cols-[1fr_minmax(0,600px)_1fr]">
             <StickySidebar />
-            <main className="mx-auto w-full max-w-none">
+            <main className="mx-auto w-full max-w-[600px]">
               <Outlet />
             </main>
           </div>
