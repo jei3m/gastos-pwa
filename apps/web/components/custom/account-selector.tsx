@@ -123,7 +123,7 @@ export default function AccountSelector() {
         </SelectValue>
       </SelectTrigger>
 
-      <SelectContent className="w-full max-w-[160px]">
+      <SelectContent className="max-sm:w-full max-sm:max-w-[160px]">
         <SelectGroup>
           {isAccountsLoading ? (
             <div className="flex flex-col justify-center items-center">
