@@ -7,6 +7,14 @@ import { deleteUserQuery } from '../modules/users/users.sql.ts';
 export const auth = betterAuth({
   database: db,
   user: {
+    additionalFields: {
+      role: {
+        type: 'string',
+        required: false,
+        defaultValue: 'user',
+        input: false,
+      },
+    },
     deleteUser: {
       enabled: true,
       beforeDelete: async (user) => {

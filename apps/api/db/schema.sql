@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS `user` (
   `name` text NOT NULL,
   `email` varchar(255) NOT NULL,
   `emailVerified` tinyint(1) NOT NULL,
+  `role` enum('user','developer') NOT NULL DEFAULT 'user',
   `image` text,
   `createdAt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updatedAt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
