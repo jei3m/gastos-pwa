@@ -47,6 +47,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { isAccountMembersEnabled } from '@/lib/data';
 
 export default function AccountDetailPage() {
   const navigate = useNavigate();
@@ -361,37 +362,39 @@ export default function AccountDetailPage() {
                 </FormItem>
               )}
             />
-            {!isAccountPending && account && (
-              <div className="grid gap-1.5">
-                <Label className="text-md font-medium">
-                  Account Members
-                </Label>
-                <AccountMembersField
-                  account={account}
-                  membersToInvite={membersToInvite}
-                  onInvite={handleInvite}
-                  onRemoveInvite={handleRemoveInvite}
-                  isDisabled={isLoading}
-                  canManage={isOwner}
-                  queuedRemovedMembers={
-                    queuedRemovedMembers
-                  }
-                  queuedCancelledInvites={
-                    queuedCancelledInvites
-                  }
-                  onRemoveMember={handleQueueRemoveMember}
-                  onUndoRemoveMember={
-                    handleUnqueueRemoveMember
-                  }
-                  onCancelInvitation={
-                    handleQueueCancelInvitation
-                  }
-                  onUndoCancelInvitation={
-                    handleUnqueueCancelInvitation
-                  }
-                />
-              </div>
-            )}
+            {!isAccountPending &&
+              account &&
+              isAccountMembersEnabled && (
+                <div className="grid gap-1.5">
+                  <Label className="text-md font-medium">
+                    Account Members
+                  </Label>
+                  <AccountMembersField
+                    account={account}
+                    membersToInvite={membersToInvite}
+                    onInvite={handleInvite}
+                    onRemoveInvite={handleRemoveInvite}
+                    isDisabled={isLoading}
+                    canManage={isOwner}
+                    queuedRemovedMembers={
+                      queuedRemovedMembers
+                    }
+                    queuedCancelledInvites={
+                      queuedCancelledInvites
+                    }
+                    onRemoveMember={handleQueueRemoveMember}
+                    onUndoRemoveMember={
+                      handleUnqueueRemoveMember
+                    }
+                    onCancelInvitation={
+                      handleQueueCancelInvitation
+                    }
+                    onUndoCancelInvitation={
+                      handleUnqueueCancelInvitation
+                    }
+                  />
+                </div>
+              )}
             {isOwner && (
               <div className="flex flex-row justify-between">
                 <Button

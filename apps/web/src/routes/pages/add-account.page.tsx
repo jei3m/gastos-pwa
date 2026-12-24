@@ -38,6 +38,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import AccountMembersField from '@/components/accounts/account-members-field';
+import { isAccountMembersEnabled } from '@/lib/data';
 
 export default function AddAccountPage() {
   const navigate = useNavigate();
@@ -199,28 +200,31 @@ export default function AddAccountPage() {
               </FormItem>
             )}
           />
-          <div className="grid gap-1">
-            <Label className="text-md font-medium">
-              Account Members
-            </Label>
-            <AccountMembersField
-              membersToInvite={membersToInvite}
-              onInvite={(user) =>
-                setMembersToInvite((prev) => [
-                  ...prev,
-                  user,
-                ])
-              }
-              onRemoveInvite={(userID) =>
-                setMembersToInvite((prev) =>
-                  prev.filter(
-                    (member) => member.id !== userID
+
+          {isAccountMembersEnabled && (
+            <div className="grid gap-1">
+              <Label className="text-md font-medium">
+                Account Members
+              </Label>
+              <AccountMembersField
+                membersToInvite={membersToInvite}
+                onInvite={(user) =>
+                  setMembersToInvite((prev) => [
+                    ...prev,
+                    user,
+                  ])
+                }
+                onRemoveInvite={(userID) =>
+                  setMembersToInvite((prev) =>
+                    prev.filter(
+                      (member) => member.id !== userID
+                    )
                   )
-                )
-              }
-              isDisabled={isPending}
-            />
-          </div>
+                }
+                isDisabled={isPending}
+              />
+            </div>
+          )}
 
           <div className="flex flex-row justify-between">
             <Button

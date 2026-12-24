@@ -73,3 +73,5 @@ export const breakdownColorPalette = [
   '#14b8a6', // teal      175°
   '#8b5cf6', // violet    262°
 ];
+
+export const isAccountMembersEnabled = false;
