@@ -107,7 +107,8 @@ export default function TotalAmountSection({
                 {hideBalance
                   ? '********'
                   : formatAmount(
-                      account?.totalBalance || 0
+                      account?.totalBalance || 0,
+                      false
                     )}
               </div>
             )}
