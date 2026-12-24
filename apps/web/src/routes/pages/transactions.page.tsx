@@ -16,7 +16,7 @@ import NoSelectedAccountDiv from '@/components/custom/no-selected-account-div';
 import { useScrollState } from '@/hooks/use-scroll-state';
 import { cn } from '@/lib/utils';
 import useDebounce from '@/hooks/use-debounce';
-import { Search, X } from 'lucide-react';
+import { Search, SearchX, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import useSessionStorage from '@/hooks/use-session-storage';
 import { Button } from '@/components/ui/button';
@@ -183,7 +183,7 @@ export default function TransactionsPage() {
                 variant="ghost"
                 size="icon"
                 onClick={() => setSearchFilter('')}
-                className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-gray-600"
+                className="absolute right-2 top-1/2 h-7 w-7 -translate-y-1/2 text-gray-600"
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -240,14 +240,17 @@ export default function TransactionsPage() {
                 )}
               </>
             ) : (
-              <div className="flex flex-col items-center justify-center py-10">
+              <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
+                <div className="rounded-full bg-muted p-4 text-muted-foreground">
+                  <SearchX size={40} strokeWidth={1.5} />
+                </div>
                 <TypographyH4 className="text-gray-400 font-semibold text-center">
-                  No Transactions
+                  No transactions found
                 </TypographyH4>
                 <p className="text-gray-500 text-sm text-center">
                   {debouncedSearchTerm ||
                   typeFilter !== 'all'
-                    ? 'No transactions were found with your search query or filter'
+                    ? `Nothing matches “${debouncedSearchTerm.trim()}”.`
                     : 'Start by adding your first transaction'}
                 </p>
               </div>
