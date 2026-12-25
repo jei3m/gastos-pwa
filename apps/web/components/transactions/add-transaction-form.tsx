@@ -205,7 +205,7 @@ export default function AddTransactionForm({
   ]);
 
   return (
-    <main className="flex flex-col space-y-3 pt-2 md:pt-4 px-3 max-md:h-screen max-md:overflow-y-auto max-md:overscroll-contain max-md:pb-31">
+    <main className="flex flex-col space-y-3 pt-3 md:pt-4 px-3 max-md:h-screen max-md:overflow-y-auto max-md:overscroll-contain max-md:pb-31">
       <div className="flex items-center gap-3">
         <Button
           onClick={() => {
