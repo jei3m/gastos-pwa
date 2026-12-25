@@ -18,7 +18,9 @@ import { Button } from '@/components/ui/button';
 
 interface AlertDialogProps {
   isDisabled: boolean;
-  trigger: ReactNode;
+  trigger?: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   title: string;
   description: ReactNode;
   body?: ReactNode;
@@ -31,6 +33,8 @@ interface AlertDialogProps {
 export default function CustomAlertDialog({
   isDisabled,
   trigger,
+  open,
+  onOpenChange,
   title,
   description,
   body,
@@ -40,11 +44,13 @@ export default function CustomAlertDialog({
   onConfirm,
 }: AlertDialogProps) {
   return (
-    <AlertDialog>
-      <AlertDialogTrigger
-        disabled={isDisabled}
-        render={trigger as ReactElement}
-      />
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      {trigger && (
+        <AlertDialogTrigger
+          disabled={isDisabled}
+          render={trigger as ReactElement}
+        />
+      )}
       <AlertDialogContent className="border-2 [&>button]:hidden">
         <AlertDialogHeader className="place-items-start text-left">
           <AlertDialogTitle>{title}</AlertDialogTitle>
