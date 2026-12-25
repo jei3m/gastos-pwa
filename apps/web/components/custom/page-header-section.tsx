@@ -13,6 +13,7 @@ interface PageHeaderProps {
   className?: string;
   secondaryButton?: boolean;
   secondaryButtonIcon?: LucideIcon;
+  secondaryAction?: ReactNode;
   navigateTo?: string;
   content?: ReactNode;
 }
@@ -21,6 +22,7 @@ export default function PageHeaderSection({
   title,
   secondaryButton,
   secondaryButtonIcon: SecondaryIcon = Ellipsis,
+  secondaryAction,
   navigateTo,
   content,
 }: PageHeaderProps) {
@@ -40,7 +42,9 @@ export default function PageHeaderSection({
         <TypographyH3 className="font-bold">
           {title}
         </TypographyH3>
-        {secondaryButton && navigateTo ? (
+        {secondaryAction ? (
+          secondaryAction
+        ) : secondaryButton && navigateTo ? (
           <Button
             onClick={() => navigate(navigateTo)}
             variant="default"
