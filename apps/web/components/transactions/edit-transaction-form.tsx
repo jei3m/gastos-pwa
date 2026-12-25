@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { TypographyH3 } from '@/components/custom/typography';
+import PageHeaderSection from '@/components/custom/page-header-section';
 import {
   Form,
   FormControl,
@@ -42,10 +42,12 @@ import {
 } from '@/components/ui/popover';
 import {
   ChevronDown,
-  ChevronLeft,
+  Ellipsis,
   Loader,
+  Pencil,
   SquareDashed,
   Trash2,
+  X,
 } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { transactionTypes } from '@/lib/data';
@@ -79,8 +81,13 @@ import {
   AvatarFallback,
   AvatarImage,
 } from '@/components/ui/avatar';
-import { Separator } from '@/components/ui/separator';
 import { getIconById } from '@/lib/icons';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { AmountInput } from './amount-input';
 
 type EditTransactionFormValues = z.infer<
@@ -98,6 +105,10 @@ export default function EditTransactionForm() {
     useState<boolean>(false);
   const [amountExpression, setAmountExpression] =
     useState<string>('');
+  const [isViewMode, setIsViewMode] =
+    useState<boolean>(true);
+  const [deleteDialogOpen, setDeleteDialogOpen] =
+    useState<boolean>(false);
   const navigate = useNavigate();
   const {
     selectedAccountID,
@@ -140,12 +151,6 @@ export default function EditTransactionForm() {
     control: form.control,
     name: 'type',
   });
-
-  const handlePreviousPage = () => {
-    form.reset();
-    setAmountExpression('');
-    void navigate(-1);
-  };
 
   const {
     mutate: editTransactionMutation,
@@ -285,70 +290,72 @@ export default function EditTransactionForm() {
 
   const { data: session } = authClient.useSession();
 
-  const isAccountOwner = useMemo(() => {
-    return selectedAccountDetails?.isOwner ? true : false;
-  }, [selectedAccountDetails]);
+  const isAccountOwner =
+    selectedAccountDetails?.isOwner ?? false;
 
-  const isCreator = useMemo(() => {
-    return transaction?.refUserID === session?.user.id;
-  }, [transaction, session]);
+  const isCreator =
+    transaction?.refUserID === session?.user.id;
 
-  const isReadonly = useMemo(() => {
-    return !isLoading && !isCreator && !isAccountOwner;
-  }, [isLoading, isCreator, isAccountOwner]);
+  const canModify = isCreator || isAccountOwner;
 
-  const isDisabled = useMemo(() => {
-    return isLoading || isReadonly;
-  }, [isLoading, isReadonly]);
+  const isEditing = !isViewMode && canModify;
 
-  const isTransactionTypeDisabled = useMemo(() => {
-    return Boolean(transaction) || isDisabled;
-  }, [transaction, isDisabled]);
+  const isDisabled = isLoading || !isEditing;
+
+  const isTransactionTypeDisabled =
+    Boolean(transaction) || isDisabled;
 
   return (
     <main className="flex flex-col space-y-3 pt-3 md:pt-4 px-3 max-md:h-screen max-md:overflow-y-auto max-md:overscroll-contain max-md:pb-31">
-      {isReadonly ? (
-        <div className="flex items-center gap-3">
-          <Button
-            onClick={handlePreviousPage}
-            variant="default"
-            size="icon"
-            className="rounded-full"
-          >
-            <ChevronLeft className="size-6" />
-          </Button>
-          <TypographyH3 className="font-bold">
-            Transaction Details
-          </TypographyH3>
-        </div>
-      ) : (
-        <div className="flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <Button
-              onClick={handlePreviousPage}
-              variant="default"
-              size="icon"
-              className="rounded-full"
-            >
-              <ChevronLeft className="size-6" />
-            </Button>
-            <TypographyH3 className="font-bold">
-              Edit Transaction
-            </TypographyH3>
-          </div>
-          <CustomAlertDialog
-            isDisabled={isDisabled}
-            trigger={
-              <Trash2 size={24} className="text-red-500" />
-            }
-            title="Are you sure?"
-            description="This action cannot be undone. It will be permanently deleted."
-            confirmMessage="Yes, I'm sure"
-            onConfirm={() => deleteTransactionMutation(id)}
-          />
-        </div>
-      )}
       <Form {...form}>
+        <PageHeaderSection
+          title={
+            isEditing
+              ? 'Edit Transaction'
+              : 'Transaction Details'
+          }
+          secondaryAction={
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="default"
+                    size="icon"
+                    className="rounded-full"
+                    disabled={isLoading || !canModify}
+                    aria-label="Transaction actions"
+                  >
+                    <Ellipsis className="size-6" />
+                  </Button>
+                }
+              />
+              <DropdownMenuContent align="end">
+                {isViewMode ? (
+                  <DropdownMenuItem
+                    onClick={() => setIsViewMode(false)}
+                  >
+                    <Pencil className="size-4 md:size-5" />{' '}
+                    Edit
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem
+                    onClick={() => setIsViewMode(true)}
+                  >
+                    <X className="size-4 md:size-5" /> Stop
+                    editing
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => setDeleteDialogOpen(true)}
+                >
+                  <Trash2 className="size-4 md:size-5" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          }
+        />
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col space-y-6"
@@ -368,7 +375,7 @@ export default function EditTransactionForm() {
                     <TabsList
                       className={cn(
                         'bg-white border-2 w-full h-10',
-                        isReadonly &&
+                        !isEditing &&
                           'bg-gray-50 border-dashed border-gray-300'
                       )}
                     >
@@ -426,6 +433,7 @@ export default function EditTransactionForm() {
                     drawerTitle="Amount"
                     placeholder="0.00"
                     disabled={isLoading}
+                    readOnly={!isEditing}
                   />
                 </FormControl>
                 <FormMessage />
@@ -444,7 +452,7 @@ export default function EditTransactionForm() {
                     required
                     placeholder="Transaction note..."
                     {...field}
-                    readOnly={isReadonly}
+                    readOnly={!isEditing}
                   />
                 </FormControl>
                 <FormMessage />
@@ -468,7 +476,7 @@ export default function EditTransactionForm() {
                       <SelectTrigger
                         className={cn(
                           'w-full',
-                          isReadonly &&
+                          !isEditing &&
                             'bg-gray-50 border-dashed border-gray-300 disabled:opacity-100 disabled:cursor-default'
                         )}
                       >
@@ -522,7 +530,7 @@ export default function EditTransactionForm() {
                       Transfer to
                     </FormLabel>
                     <FormControl>
-                      {isReadonly &&
+                      {!isEditing &&
                       !filteredAccounts.find(
                         (a) => a.id === field.value
                       ) ? (
@@ -539,7 +547,7 @@ export default function EditTransactionForm() {
                           <SelectTrigger
                             className={cn(
                               'w-full h-9',
-                              isReadonly &&
+                              !isEditing &&
                                 'bg-gray-50 border-dashed border-gray-300 disabled:opacity-100 disabled:cursor-default'
                             )}
                           >
@@ -585,7 +593,7 @@ export default function EditTransactionForm() {
                         required
                         placeholder="0.00"
                         {...field}
-                        readOnly={isReadonly}
+                        readOnly={!isEditing}
                         type="number"
                         inputMode="decimal"
                         pattern="[0-9\.]*"
@@ -617,7 +625,7 @@ export default function EditTransactionForm() {
                             id="date"
                             className={cn(
                               'w-full justify-between font-normal text-[16px] h-9 md:h-10',
-                              isReadonly &&
+                              !isEditing &&
                                 'bg-gray-50 border-dashed border-gray-300 disabled:opacity-100'
                             )}
                           >
@@ -685,7 +693,7 @@ export default function EditTransactionForm() {
                         }
                       }}
                       disabled={isDisabled}
-                      readOnly={isReadonly}
+                      readOnly={!isEditing}
                     />
                   </FormControl>
                   <FormMessage />
@@ -693,7 +701,7 @@ export default function EditTransactionForm() {
               )}
             />
           </div>
-          {!isReadonly && (
+          {isEditing && (
             <Button
               className="space-x-2"
               type="submit"
@@ -705,9 +713,8 @@ export default function EditTransactionForm() {
               Submit
             </Button>
           )}
-          {isReadonly && (
+          {!isEditing && (
             <>
-              <Separator />
               <div className="flex justify-center items-center gap-2 px-1 mb-6">
                 <Avatar className="size-7">
                   <AvatarImage
@@ -725,14 +732,25 @@ export default function EditTransactionForm() {
                   {transaction?.userName ?? 'Unknown'}
                 </span>
               </div>
-              <p className="text-sm md:text-md text-muted-foreground text-center">
-                This transaction is view-only. Only the
-                creator or account owner can make changes.
-              </p>
+              {!canModify && (
+                <p className="text-sm md:text-md text-muted-foreground text-center">
+                  This transaction is view-only. Only the
+                  creator or account owner can make changes.
+                </p>
+              )}
             </>
           )}
         </form>
       </Form>
+      <CustomAlertDialog
+        isDisabled={isLoading}
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        title="Are you sure?"
+        description="This action cannot be undone. It will be permanently deleted."
+        confirmMessage="Yes, I'm sure"
+        onConfirm={() => deleteTransactionMutation(id)}
+      />
     </main>
   );
 }

@@ -15,7 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { TypographyH3 } from '@/components/custom/typography';
 import {
   Form,
   FormControl,
@@ -39,7 +38,6 @@ import {
 } from '@/components/ui/popover';
 import {
   ChevronDown,
-  ChevronLeft,
   Loader,
   SquareDashed,
 } from 'lucide-react';
@@ -68,6 +66,7 @@ import CustomAlertDialog from '@/components/custom/custom-alert-dialog';
 import { cn } from '@/lib/utils';
 import { getIconById } from '@/lib/icons';
 import { AmountInput } from '@/components/transactions/amount-input';
+import PageHeaderSection from '../custom/page-header-section';
 
 interface AddTransactionFormProps {
   transactionTypeParam: string | null;
@@ -206,24 +205,8 @@ export default function AddTransactionForm({
 
   return (
     <main className="flex flex-col space-y-3 pt-3 md:pt-4 px-3 max-md:h-screen max-md:overflow-y-auto max-md:overscroll-contain max-md:pb-31">
-      <div className="flex items-center gap-3">
-        <Button
-          onClick={() => {
-            form.reset();
-            setAmountExpression('');
-            void navigate(-1);
-          }}
-          variant="default"
-          size="icon"
-          className="rounded-full"
-        >
-          <ChevronLeft className="size-6" />
-        </Button>
-        <TypographyH3 className="font-bold">
-          New Transaction
-        </TypographyH3>
-      </div>
       <Form {...form}>
+        <PageHeaderSection title="New Transaction" />
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col space-y-6"
