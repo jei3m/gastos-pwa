@@ -6,12 +6,8 @@ import type { Category } from '@/features/categories/categories.interface';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { categoryTypes } from '@/lib/data';
-import {
-  TypographyH4,
-  TypographyH5,
-} from '@/components/custom/typography';
+import { TypographyH4 } from '@/components/custom/typography';
 import PulseLoader from '@/components/custom/pulse-loader';
-import PageHeader from '@/components/custom/page-header';
 import CategoryCard from '@/components/categories/category-card';
 import {
   Tabs,
@@ -21,7 +17,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router';
 import { Inbox, Plus } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import PageHeaderSection from '@/components/custom/page-header-section';
 
 export default function SettingsCategoriesPage() {
   const [activeTab, setActiveTab] =
@@ -45,75 +41,45 @@ export default function SettingsCategoriesPage() {
   return (
     <main
       className={cn(
-        'flex flex-col space-y-4 md:space-y-6 overflow-y-auto overflow-x-hidden p-3',
+        'flex flex-col space-y-4 md:space-y-6 overflow-y-auto overflow-x-hidden px-3 pt-3 md:pt-4',
         isMobile ? 'h-screen pb-32' : 'pb-4'
       )}
     >
-      <PageHeader
+      <PageHeaderSection
         title="Categories"
-        description="View and manage all your categories. Select a category to edit its name, description, type, and icon."
-        navigateTo="/settings"
+        secondaryButton={true}
+        secondaryButtonIcon={Plus}
+        navigateTo="/categories/add"
+        content={
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="w-full"
+          >
+            <TabsList className="w-full border-2 border-black p-1 w-full h-10">
+              {categoryTypes.map((type, index) => (
+                <TabsTrigger
+                  value={type.toLowerCase()}
+                  key={index}
+                  className={cn(
+                    'text-sm md:text-md',
+                    type === 'Expense'
+                      ? 'data-active:bg-red-400'
+                      : 'data-active:bg-green-300'
+                  )}
+                >
+                  {type}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        }
       />
       <section className="space-y-3 md:space-y-4">
-        <Tabs
-          value={activeTab}
-          onValueChange={setActiveTab}
-          className="w-full"
-        >
-          <TabsList className="w-full border-2 border-black p-1 w-full h-10">
-            {categoryTypes.map((type, index) => (
-              <TabsTrigger
-                value={type.toLowerCase()}
-                key={index}
-                className={cn(
-                  'text-sm md:text-md',
-                  type === 'Expense'
-                    ? 'data-active:bg-red-400'
-                    : 'data-active:bg-green-300'
-                )}
-              >
-                {type}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
         {isCategoriesLoading ? (
           <PulseLoader />
         ) : categories && categories.length > 0 ? (
           <div className="grid grid-cols-2 gap-2 md:gap-4">
-            <Link
-              to="/categories/add"
-              className="block min-w-0 h-full"
-            >
-              <Card className="p-[10px] h-full border-dashed hover:bg-gray-100 transition-colors">
-                <CardContent className="flex flex-row items-center h-full -p-1">
-                  <div className="flex flex-row space-x-2 md:space-x-3 items-center flex-1 min-w-0">
-                    <div
-                      className={cn(
-                        'p-2 rounded-lg shrink-0',
-                        activeTab === 'expense'
-                          ? 'bg-red-500/15'
-                          : 'bg-primary/15'
-                      )}
-                    >
-                      <Plus
-                        className={cn(
-                          activeTab === 'expense'
-                            ? 'text-red-500'
-                            : 'text-primary',
-                          'size-6.5'
-                        )}
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <TypographyH5 className="font-semibold truncate">
-                        New Category
-                      </TypographyH5>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
             {categories.map((category: Category) => (
               <CategoryCard
                 key={category.id}

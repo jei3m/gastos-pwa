@@ -4,12 +4,9 @@ import { accountsQueryOptions } from '@/features/accounts/accounts.tq.options';
 import { groupAccountsByType } from '@/features/accounts/accounts.helpers';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
-import {
-  TypographyH3,
-  TypographyH4,
-} from '@/components/custom/typography';
+import { TypographyH4 } from '@/components/custom/typography';
 import PulseLoader from '@/components/custom/pulse-loader';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import {
   Card,
   CardContent,
@@ -18,7 +15,6 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import {
-  ChevronLeft,
   Plus,
   Search,
   SearchX,
@@ -33,12 +29,12 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { HighlightMatch } from '@/components/accounts/highlight-match';
+import PageHeaderSection from '@/components/custom/page-header-section';
 
 export default function SettingsAccountsPage() {
   const isMobile = useIsMobile();
   const { data: accounts, isPending: isAccountsLoading } =
     useQuery(accountsQueryOptions());
-  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -55,55 +51,40 @@ export default function SettingsAccountsPage() {
         isMobile ? 'h-screen pb-32' : 'pb-4'
       )}
     >
-      <section className="flex flex-col space-y-2 md:space-y-4">
-        <div className="flex justify-between items-center gap-3">
-          <Button
-            onClick={() => navigate(-1)}
-            variant="default"
-            size="icon"
-            className="rounded-full"
-          >
-            <ChevronLeft className="size-6" />
-          </Button>
-          <TypographyH3 className="font-bold">
-            Accounts
-          </TypographyH3>
-          <Button
-            onClick={() => navigate('/accounts/add')}
-            variant="default"
-            size="icon"
-            className="rounded-full"
-          >
-            <Plus className="size-6" />
-          </Button>
-        </div>
-        <div className="relative">
-          <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-            size={22}
-          />
-          <Input
-            placeholder="Search by account name..."
-            value={searchQuery}
-            onChange={(event) =>
-              setSearchQuery(event.target.value)
-            }
-            className="pl-10 h-12 md:h-12 rounded-xl"
-          />
-          {searchQuery && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Clear search"
-              onClick={() => setSearchQuery('')}
-              className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-gray-600"
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          )}
-        </div>
-      </section>
+      <PageHeaderSection
+        title="Accounts"
+        secondaryButton={true}
+        secondaryButtonIcon={Plus}
+        navigateTo="/accounts/add"
+        content={
+          <>
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              size={22}
+            />
+            <Input
+              placeholder="Search by account name..."
+              value={searchQuery}
+              onChange={(event) =>
+                setSearchQuery(event.target.value)
+              }
+              className="pl-10 h-12 md:h-12 rounded-xl"
+            />
+            {searchQuery && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Clear search"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-gray-600"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            )}
+          </>
+        }
+      />
 
       <section className="space-y-3 md:space-y-4">
         {isAccountsLoading ? (
