@@ -23,8 +23,12 @@ export function AmountInput({
 }: AmountInputProps) {
   const [keypadOpen, setKeypadOpen] =
     useState<boolean>(false);
+  const isReadonly = Boolean(
+    props.readOnly || props.disabled
+  );
 
   const commit = (current: string) => {
+    if (isReadonly) return;
     const evaluated = evaluateAmount(current);
     if (evaluated === null) return;
 
@@ -37,6 +41,7 @@ export function AmountInput({
   };
 
   const handleKeypadOpenChange = (open: boolean) => {
+    if (isReadonly && open) return;
     if (!open) commit(value);
     setKeypadOpen(open);
   };
@@ -53,15 +58,16 @@ export function AmountInput({
           onChange(event.target.value);
         }}
         onBlur={() => {
-          commit(value);
+          if (!isReadonly) commit(value);
         }}
         onKeyDown={(event) => {
           if (event.key === '=') {
             event.preventDefault();
-            commit(value);
+            if (!isReadonly) commit(value);
           }
         }}
         onPointerDown={() => {
+          if (isReadonly) return;
           setKeypadOpen(true);
         }}
         type="text"
@@ -71,7 +77,7 @@ export function AmountInput({
         spellCheck={false}
       />
       <AmountKeypad
-        open={keypadOpen}
+        open={keypadOpen && !isReadonly}
         onOpenChange={handleKeypadOpenChange}
         drawerTitle={drawerTitle}
         value={value}
@@ -80,7 +86,7 @@ export function AmountInput({
           onChange(next);
         }}
         onEquals={() => commit(value)}
-        disabled={props.disabled}
+        disabled={isReadonly}
       />
     </>
   );
