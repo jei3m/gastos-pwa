@@ -107,9 +107,15 @@ export default function AccountSelector() {
           {(value) => {
             if (!value) {
               return (
-                <span className="text-sm text-foreground/70 md:text-base">
-                  Accounts
-                </span>
+                <div className="flex">
+                  <span
+                    className={cn(
+                      'truncate text-sm md:text-lg leading-tight '
+                    )}
+                  >
+                    Accounts
+                  </span>
+                </div>
               );
             }
             if (selectedAccount) {
