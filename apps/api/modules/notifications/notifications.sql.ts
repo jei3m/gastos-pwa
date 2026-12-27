@@ -30,7 +30,7 @@ export const getNotificationsAndInvitationsQuery = () => {
       WHERE ref_user_id = :userID
     )
     SELECT
-      createdAt AS date,
+      DATE(createdAt) AS date,
       JSON_ARRAYAGG(
         JSON_OBJECT(
           'id', id,
@@ -64,7 +64,8 @@ export const getNotificationsAndInvitationsQuery = () => {
         createdAt
       FROM user_notifications_cte
     ) AS invitations_and_notifications_union
-    GROUP BY createdAt
+    GROUP BY DATE(createdAt)
+    ORDER BY DATE(createdAt) DESC
   `;
 };
 
