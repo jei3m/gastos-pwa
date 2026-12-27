@@ -377,7 +377,7 @@ BEGIN
                         )
                         VALUES (
                             v_user_notification_id,
-                            'Invitation accepted',
+                            'Invitation Accepted',
                             CONCAT(v_invitee_name, ' accepted your invitation to join ', v_account_name),
                             CONCAT('/notifications/', v_user_notification_id),
                             'user',
@@ -416,7 +416,7 @@ BEGIN
                         )
                         VALUES (
                             v_user_notification_id,
-                            'Invitation declined',
+                            'Invitation Declined',
                             CONCAT(v_invitee_name, ' declined your invitation to join ', v_account_name),
                             CONCAT('/notifications/', v_user_notification_id),
                             'user',
