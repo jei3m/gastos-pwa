@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS `account_members` (
 CREATE TABLE IF NOT EXISTS `invitations` (
   `id` char(36) NOT NULL,
   `invited_by` char(36) NOT NULL,
-  `status` enum('pending','accepted') DEFAULT 'pending',
+  `status` enum('pending','accepted','declined') DEFAULT 'pending',
   `token` varchar(255) NOT NULL,
   `expires_at` timestamp NOT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,

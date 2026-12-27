@@ -85,7 +85,6 @@ export const getAccountByIDQuery = () => {
       LEFT JOIN accounts a
         ON i.ref_accounts_id = a.id
       WHERE i.ref_accounts_id = :id
-        AND i.status = 'pending'
       GROUP BY
         i.ref_accounts_id,
         i.created_at

@@ -9,7 +9,7 @@ export const respondToInvitationQuery = () => {
                 NULL,
                 :token,
                 :invitationAction,
-                TRUE,
+                FALSE,
                 @response
             );
             SELECT @response AS response;`;
