@@ -30,6 +30,7 @@ interface IconPickerProps {
   type: string;
   triggerClassName?: string;
   previewSize?: number;
+  readOnly?: boolean;
 }
 
 export default function IconPicker({
@@ -38,6 +39,7 @@ export default function IconPicker({
   type,
   triggerClassName,
   previewSize = 60,
+  readOnly = false,
 }: IconPickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -182,6 +184,19 @@ export default function IconPicker({
       {renderIcon(value)}
     </div>
   );
+
+  if (readOnly) {
+    return (
+      <div
+        className={cn(
+          'flex h-28 w-28 cursor-default items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 md:h-34 md:w-34',
+          triggerClassName
+        )}
+      >
+        {renderIcon(value)}
+      </div>
+    );
+  }
 
   if (isMobile) {
     return (
