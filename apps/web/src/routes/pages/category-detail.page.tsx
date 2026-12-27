@@ -1,8 +1,7 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { TypographyH3 } from '@/components/custom/typography';
 import {
   Form,
   FormControl,
@@ -20,7 +19,13 @@ import {
 } from '@/features/categories/categories.tq.functions';
 import { editCategorySchema } from '@/features/categories/categories.schema';
 import { toast } from '@/lib/toast';
-import { Loader, Trash2 } from 'lucide-react';
+import {
+  Ellipsis,
+  Loader,
+  Pencil,
+  Trash2,
+  X,
+} from 'lucide-react';
 import {
   useMutation,
   useQuery,
@@ -36,12 +41,24 @@ import { categoryTypes } from '@/lib/data';
 import { Textarea } from '@/components/ui/textarea';
 import IconPicker from '@/components/custom/icon-picker';
 import CustomAlertDialog from '@/components/custom/custom-alert-dialog';
+import PageHeaderSection from '@/components/custom/page-header-section';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
 
 export default function CategoryDetailPage() {
   const navigate = useNavigate();
   const params = useParams();
   const queryClient = useQueryClient();
   const id = params.id as string;
+  const [isViewMode, setIsViewMode] =
+    useState<boolean>(true);
+  const [deleteDialogOpen, setDeleteDialogOpen] =
+    useState<boolean>(false);
 
   const form = useForm<z.infer<typeof editCategorySchema>>({
     resolver: zodResolver(editCategorySchema),
@@ -145,29 +162,59 @@ export default function CategoryDetailPage() {
     isEditCategoryPending,
   ]);
 
+  const isEditing = !isViewMode;
+
+  const isDisabled = isLoading || !isEditing;
+
   return (
     <main className="flex flex-col space-y-4 p-3">
-      <div className="flex justify-between items-center">
-        <TypographyH3>Edit Category</TypographyH3>
-        <CustomAlertDialog
-          isDisabled={isLoading}
-          trigger={
-            <Trash2 size={20} className="text-red-500" />
-          }
-          title="Are you sure?"
-          description={
-            <>
-              This will permanently delete this category.{' '}
-              <br /> <br />
-              If there are existing transactions associated
-              with this category, please delete them first.
-            </>
-          }
-          confirmMessage="Yes, I'm sure"
-          onConfirm={() => deleteCategoryMutation(id)}
-        />
-      </div>
       <Form {...form}>
+        <PageHeaderSection
+          title={
+            isEditing ? 'Edit Category' : 'Category Details'
+          }
+          secondaryAction={
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="default"
+                    size="icon"
+                    className="rounded-full"
+                    disabled={isLoading}
+                    aria-label="Category actions"
+                  >
+                    <Ellipsis className="size-6" />
+                  </Button>
+                }
+              />
+              <DropdownMenuContent align="end">
+                {isViewMode ? (
+                  <DropdownMenuItem
+                    onClick={() => setIsViewMode(false)}
+                  >
+                    <Pencil className="size-4 md:size-5" />{' '}
+                    Edit
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem
+                    onClick={() => setIsViewMode(true)}
+                  >
+                    <X className="size-4 md:size-5" /> Stop
+                    editing
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => setDeleteDialogOpen(true)}
+                >
+                  <Trash2 className="size-4 md:size-5" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          }
+        />
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col space-y-4"
@@ -183,11 +230,18 @@ export default function CategoryDetailPage() {
                     onValueChange={field.onChange}
                     className="-mt-1"
                   >
-                    <TabsList className="bg-white border-2 w-full h-10">
+                    <TabsList
+                      className={cn(
+                        'bg-white border-2 w-full h-10',
+                        !isEditing &&
+                          'bg-gray-50 border-dashed border-gray-300'
+                      )}
+                    >
                       {categoryTypes.map((type, index) => (
                         <TabsTrigger
                           value={type.toLowerCase()}
                           key={index}
+                          disabled={isDisabled}
                           className={`text-md
 														${
                               field.value.toLowerCase() ===
@@ -218,6 +272,7 @@ export default function CategoryDetailPage() {
                     value={field.value}
                     onChange={field.onChange}
                     type={transactionType}
+                    readOnly={!isEditing}
                   />
                 </FormControl>
                 <FormMessage className="text-center" />
@@ -227,6 +282,7 @@ export default function CategoryDetailPage() {
           <FormField
             control={form.control}
             name="name"
+            disabled={isDisabled}
             render={({ field }) => (
               <FormItem className="-space-y-1">
                 <FormLabel className="text-md font-medium">
@@ -237,6 +293,7 @@ export default function CategoryDetailPage() {
                     required
                     placeholder="Category Name..."
                     {...field}
+                    readOnly={!isEditing}
                   />
                 </FormControl>
                 <FormMessage />
@@ -246,6 +303,7 @@ export default function CategoryDetailPage() {
           <FormField
             control={form.control}
             name="description"
+            disabled={isDisabled}
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-md font-medium">
@@ -255,34 +313,53 @@ export default function CategoryDetailPage() {
                   <Textarea
                     placeholder="Description..."
                     {...field}
+                    readOnly={!isEditing}
                   />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <div className="flex flex-row justify-between">
-            <Button
-              onClick={() => navigate(-1)}
-              className="bg-red-500"
-              disabled={isLoading}
-              type="button"
-            >
-              Cancel
-            </Button>
-            <Button
-              className="space-x-2"
-              type="submit"
-              disabled={isLoading}
-            >
-              {isLoading && (
-                <Loader className="animate-spin" />
-              )}
-              Submit
-            </Button>
-          </div>
+          {isEditing && (
+            <div className="flex flex-row justify-between">
+              <Button
+                onClick={() => navigate(-1)}
+                className="bg-red-500"
+                disabled={isDisabled}
+                type="button"
+              >
+                Cancel
+              </Button>
+              <Button
+                className="space-x-2"
+                type="submit"
+                disabled={isDisabled}
+              >
+                {isLoading && (
+                  <Loader className="animate-spin" />
+                )}
+                Submit
+              </Button>
+            </div>
+          )}
         </form>
       </Form>
+      <CustomAlertDialog
+        isDisabled={isLoading}
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        title="Are you sure?"
+        description={
+          <>
+            This will permanently delete this category.{' '}
+            <br /> <br />
+            If there are existing transactions associated
+            with this category, please delete them first.
+          </>
+        }
+        confirmMessage="Yes, I'm sure"
+        onConfirm={() => deleteCategoryMutation(id)}
+      />
     </main>
   );
 }

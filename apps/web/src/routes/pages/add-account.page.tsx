@@ -11,7 +11,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { TypographyH3 } from '@/components/custom/typography';
 import {
   Form,
   FormControl,
@@ -39,6 +38,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import AccountMembersField from '@/components/accounts/account-members-field';
 import { isAccountMembersEnabled } from '@/lib/data';
+import PageHeaderSection from '@/components/custom/page-header-section';
 
 export default function AddAccountPage() {
   const navigate = useNavigate();
@@ -109,8 +109,8 @@ export default function AddAccountPage() {
         isMobile ? 'h-screen pb-31' : 'pb-4'
       )}
     >
-      <TypographyH3>Create New Account</TypographyH3>
       <Form {...form}>
+        <PageHeaderSection title="New Account" />
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col space-y-4"

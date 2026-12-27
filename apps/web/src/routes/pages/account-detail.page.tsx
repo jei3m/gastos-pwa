@@ -10,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { TypographyH3 } from '@/components/custom/typography';
 import {
   Form,
   FormControl,
@@ -30,7 +29,13 @@ import {
 import z from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { ChevronLeft, Loader, Trash2 } from 'lucide-react';
+import {
+  Ellipsis,
+  Loader,
+  Pencil,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { toast } from '@/lib/toast';
 import { ApiError } from '@/lib/api';
 import {
@@ -48,6 +53,13 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { isAccountMembersEnabled } from '@/lib/data';
+import PageHeaderSection from '@/components/custom/page-header-section';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 export default function AccountDetailPage() {
   const navigate = useNavigate();
@@ -62,6 +74,11 @@ export default function AccountDetailPage() {
     useQuery(accountByIDQueryOptions(id));
 
   const isOwner = account?.isOwner ?? false;
+
+  const [isViewMode, setIsViewMode] =
+    useState<boolean>(true);
+  const [deleteDialogOpen, setDeleteDialogOpen] =
+    useState<boolean>(false);
 
   const form = useForm<z.infer<typeof createAccountSchema>>(
     {
@@ -228,6 +245,10 @@ export default function AccountDetailPage() {
     );
   }, [isEditPending, isDeletePending, isAccountPending]);
 
+  const isEditing = !isViewMode && isOwner;
+
+  const isDisabled = isLoading || !isEditing;
+
   return (
     <main
       className={cn(
@@ -236,45 +257,56 @@ export default function AccountDetailPage() {
       )}
     >
       <section className="p-3 space-y-4">
-        <div className="flex flex-row space-x-2 items-center">
-          {isOwner ? (
-            <>
-              <TypographyH3>Edit Account</TypographyH3>
-              <CustomAlertDialog
-                isDisabled={isLoading}
-                trigger={
-                  <Trash2
-                    size={24}
-                    className="text-red-500"
-                  />
-                }
-                title="Are you sure?"
-                description={
-                  <>
-                    This will permanently delete this
-                    account, and all transactions linked to
-                    this account.
-                    <br /> <br />
-                    <span className="font-semibold text-md">
-                      This action cannot be undone.
-                    </span>
-                  </>
-                }
-                confirmMessage="Yes, I'm sure"
-                onConfirm={() => deleteAccountMutation(id)}
-              />
-            </>
-          ) : (
-            <div
-              onClick={() => navigate(-1)}
-              className="flex items-center cursor-pointer"
-            >
-              <ChevronLeft className="mr-2" size={22} />
-              <TypographyH3>Edit Account</TypographyH3>
-            </div>
-          )}
-        </div>
         <Form {...form}>
+          <PageHeaderSection
+            title={
+              isEditing ? 'Edit Account' : 'Account Details'
+            }
+            secondaryAction={
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      variant="default"
+                      size="icon"
+                      className="rounded-full"
+                      disabled={isLoading || !isOwner}
+                      aria-label="Account actions"
+                    >
+                      <Ellipsis className="size-6" />
+                    </Button>
+                  }
+                />
+                <DropdownMenuContent align="end">
+                  {isViewMode ? (
+                    <DropdownMenuItem
+                      onClick={() => setIsViewMode(false)}
+                    >
+                      <Pencil className="size-4 md:size-5" />{' '}
+                      Edit
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem
+                      onClick={() => setIsViewMode(true)}
+                    >
+                      <X className="size-4 md:size-5" />{' '}
+                      Stop editing
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() =>
+                      setDeleteDialogOpen(true)
+                    }
+                  >
+                    <Trash2 className="size-4 md:size-5" />
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            }
+          />
+
           <form
             className="flex flex-col space-y-4"
             onSubmit={form.handleSubmit(onSubmit)}
@@ -282,7 +314,7 @@ export default function AccountDetailPage() {
             <FormField
               control={form.control}
               name="name"
-              disabled={isLoading || !isOwner}
+              disabled={isDisabled}
               render={({ field }) => (
                 <FormItem className="-space-y-1">
                   <FormLabel>Account Name</FormLabel>
@@ -291,6 +323,7 @@ export default function AccountDetailPage() {
                       required
                       placeholder="Account Name..."
                       {...field}
+                      readOnly={!isEditing}
                     />
                   </FormControl>
                 </FormItem>
@@ -308,9 +341,15 @@ export default function AccountDetailPage() {
                         field.onChange(value ?? '')
                       }
                       value={field.value}
-                      disabled={isLoading || !isOwner}
+                      disabled={isDisabled}
                     >
-                      <SelectTrigger className="w-full h-9">
+                      <SelectTrigger
+                        className={cn(
+                          'w-full h-9',
+                          !isEditing &&
+                            'bg-gray-50 border-dashed border-gray-300 disabled:opacity-100 disabled:cursor-default'
+                        )}
+                      >
                         <SelectValue placeholder="Select Account Type..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -330,7 +369,7 @@ export default function AccountDetailPage() {
             <FormField
               control={form.control}
               name="description"
-              disabled={isLoading || !isOwner}
+              disabled={isDisabled}
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Description</FormLabel>
@@ -338,6 +377,7 @@ export default function AccountDetailPage() {
                     <Textarea
                       placeholder="Description..."
                       {...field}
+                      readOnly={!isEditing}
                     />
                   </FormControl>
                 </FormItem>
@@ -346,7 +386,7 @@ export default function AccountDetailPage() {
             <FormField
               control={form.control}
               name="isDropdown"
-              disabled={isLoading || !isOwner}
+              disabled={isDisabled}
               render={({ field }) => (
                 <FormItem className="flex items-center">
                   <FormControl>
@@ -355,7 +395,7 @@ export default function AccountDetailPage() {
                       onCheckedChange={(checked) => {
                         field.onChange(checked ? 1 : 0);
                       }}
-                      disabled={isLoading || !isOwner}
+                      disabled={isDisabled}
                     />
                   </FormControl>
                   <FormLabel>Add to Dropdown</FormLabel>
@@ -375,7 +415,7 @@ export default function AccountDetailPage() {
                     onInvite={handleInvite}
                     onRemoveInvite={handleRemoveInvite}
                     isDisabled={isLoading}
-                    canManage={isOwner}
+                    canManage={isEditing}
                     queuedRemovedMembers={
                       queuedRemovedMembers
                     }
@@ -395,12 +435,12 @@ export default function AccountDetailPage() {
                   />
                 </div>
               )}
-            {isOwner && (
+            {isEditing && (
               <div className="flex flex-row justify-between">
                 <Button
                   onClick={() => navigate(-1)}
                   className="bg-red-500"
-                  disabled={isLoading}
+                  disabled={isDisabled}
                   type="button"
                 >
                   Cancel
@@ -408,7 +448,7 @@ export default function AccountDetailPage() {
                 <Button
                   className="space-x-2"
                   type="submit"
-                  disabled={isLoading}
+                  disabled={isDisabled}
                 >
                   {isLoading && (
                     <Loader className="animate-spin" />
@@ -420,6 +460,24 @@ export default function AccountDetailPage() {
           </form>
         </Form>
       </section>
+      <CustomAlertDialog
+        isDisabled={isLoading}
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        title="Are you sure?"
+        description={
+          <>
+            This will permanently delete this account, and
+            all transactions linked to this account.
+            <br /> <br />
+            <span className="font-semibold text-md">
+              This action cannot be undone.
+            </span>
+          </>
+        }
+        confirmMessage="Yes, I'm sure"
+        onConfirm={() => deleteAccountMutation(id)}
+      />
     </main>
   );
 }

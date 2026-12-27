@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { TypographyH3 } from '@/components/custom/typography';
 import {
   Form,
   FormControl,
@@ -30,6 +29,7 @@ import { categoryTypes } from '@/lib/data';
 import { Textarea } from '@/components/ui/textarea';
 import IconPicker from '@/components/custom/icon-picker';
 import { Loader } from 'lucide-react';
+import PageHeaderSection from '@/components/custom/page-header-section';
 
 export default function AddCategoryPage() {
   const navigate = useNavigate();
@@ -88,8 +88,8 @@ export default function AddCategoryPage() {
 
   return (
     <main className="flex flex-col space-y-4 p-3">
-      <TypographyH3>Create New Category</TypographyH3>
       <Form {...form}>
+        <PageHeaderSection title="New Category" />
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col space-y-4"
