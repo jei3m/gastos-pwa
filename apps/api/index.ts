@@ -16,6 +16,7 @@ import invitationsRouter from './modules/invitations/invitations.route.ts';
 import exportRouter from './modules/export/export.route.ts';
 import insightsRouter from './modules/insights/insights.route.ts';
 import usersRouter from './modules/users/user.route.ts';
+import notificationsRouter from './modules/notifications/notifications.route.ts';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -85,6 +86,13 @@ app.use(
 );
 
 app.use('/api/users', requireAuth, rateLimit, usersRouter);
+
+app.use(
+  '/api/notifications',
+  requireAuth,
+  rateLimit,
+  notificationsRouter
+);
 
 app.use(notFound);
 app.use(errorHandler);
