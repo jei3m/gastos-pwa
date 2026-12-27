@@ -52,7 +52,7 @@ export const getInvitationsAndNotifications = async (
 
     return success(res, {
       ...(!id && {
-        hasmore: hasMore,
+        hasMore: hasMore,
         currentPage: page,
       }),
       data: rows || [],
