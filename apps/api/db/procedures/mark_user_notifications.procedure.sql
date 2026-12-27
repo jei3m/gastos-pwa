@@ -86,8 +86,8 @@ BEGIN
             'responseCode', 200,
             'responseMessage', IF(
                 p_status = 'read',
-                'Notification Marked as Read Successfully',
-                'Notification Marked as Unread Successfully'
+                'Notification Marked as Read',
+                'Notification Marked as Unread'
             )
         );
     END main;
