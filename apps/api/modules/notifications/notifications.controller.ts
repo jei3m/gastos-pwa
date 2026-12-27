@@ -4,8 +4,10 @@ import { success, fail } from '../../utils/response.ts';
 import type { Request, Response } from 'express';
 import {
   getNotificationsAndInvitationsQuery,
-  getNotificationsByID,
+  getNotificationByID,
+  markUserNotificationQuery,
 } from './notifications.sql.ts';
+import type { responseRow } from '../../lib/types.ts';
 
 // Fetch invitations and notifications
 export const getInvitationsAndNotifications = async (
@@ -22,7 +24,7 @@ export const getInvitationsAndNotifications = async (
 
     const [rows] = await db.query<RowDataPacket[]>(
       id
-        ? getNotificationsByID()
+        ? getNotificationByID()
         : getNotificationsAndInvitationsQuery(),
       { userID, id }
     );
@@ -35,6 +37,51 @@ export const getInvitationsAndNotifications = async (
       error instanceof Error
         ? error.message
         : 'Failed to fetch notifications'
+    );
+  }
+};
+
+// Mark notification as read or unread
+export const markNotification = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    const userID = req.userID;
+
+    const [resultCreate] = await db.query<responseRow[]>(
+      markUserNotificationQuery(),
+      {
+        status,
+        id,
+        userID,
+      }
+    );
+
+    const parsedData = JSON.parse(
+      resultCreate[1][0].response
+    );
+
+    if (parsedData.responseCode !== 200) {
+      return fail(
+        res,
+        parsedData.responseCode,
+        parsedData.responseMessage
+      );
+    }
+
+    return success(res, {
+      data: parsedData,
+    });
+  } catch (error) {
+    return fail(
+      res,
+      500,
+      error instanceof Error
+        ? error.message
+        : 'Failed to Mark Notification'
     );
   }
 };

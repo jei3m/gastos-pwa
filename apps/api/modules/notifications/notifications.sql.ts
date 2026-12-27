@@ -69,7 +69,7 @@ export const getNotificationsAndInvitationsQuery = () => {
 };
 
 // Get user notifications by ID
-export const getNotificationsByID = () => {
+export const getNotificationByID = () => {
   return `
     SELECT
       id,
@@ -84,5 +84,18 @@ export const getNotificationsByID = () => {
     WHERE id = :id
       AND ref_user_id = :userID
     LIMIT 1;
+  `;
+};
+
+export const markUserNotificationQuery = () => {
+  return `
+    CALL mark_user_notifications(
+      :status,
+      :id,
+      :userID,
+      FALSE,
+      @response
+    );
+		SELECT @response AS response;
   `;
 };

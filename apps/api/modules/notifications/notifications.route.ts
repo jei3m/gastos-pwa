@@ -1,5 +1,8 @@
 import { Router } from 'express';
-import { getInvitationsAndNotifications } from './notifications.controller';
+import {
+  getInvitationsAndNotifications,
+  markNotification,
+} from './notifications.controller';
 
 const notificationsRouter = Router();
 
@@ -14,5 +17,8 @@ notificationsRouter.get(
   '/:id',
   getInvitationsAndNotifications
 );
+
+// Mark notification as read or unread
+notificationsRouter.put('/:id/mark', markNotification);
 
 export default notificationsRouter;
