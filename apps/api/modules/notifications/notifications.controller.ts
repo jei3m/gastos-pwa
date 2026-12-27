@@ -6,6 +6,7 @@ import {
   getNotificationsAndInvitationsQuery,
   getNotificationByID,
   markUserNotificationQuery,
+  getNotificationsAndInvitationsCountQuery,
 } from './notifications.sql.ts';
 import type { responseRow } from '../../lib/types.ts';
 
@@ -17,19 +18,45 @@ export const getInvitationsAndNotifications = async (
   try {
     const userID = req.userID;
     const { id } = req.params;
+    const limit = 10;
+    const page = parseInt(
+      (req.query.page as string) || '1',
+      10
+    );
+    const offset = (page - 1) * limit;
 
     if (!userID) {
       return fail(res, 400, 'User ID is required');
     }
 
+    const [notificationsCount] = await db.query<
+      RowDataPacket[]
+    >(getNotificationsAndInvitationsCountQuery(), {
+      userID,
+    });
+
     const [rows] = await db.query<RowDataPacket[]>(
       id
         ? getNotificationByID()
         : getNotificationsAndInvitationsQuery(),
-      { userID, id }
+      {
+        userID,
+        id,
+        limit,
+        offset,
+      }
     );
 
-    return success(res, { data: rows });
+    const hasMore =
+      offset + limit < notificationsCount[0].count;
+
+    return success(res, {
+      ...(!id && {
+        hasmore: hasMore,
+        currentPage: page,
+      }),
+      data: rows || [],
+    });
   } catch (error) {
     return fail(
       res,

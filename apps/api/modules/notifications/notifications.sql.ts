@@ -66,8 +66,72 @@ export const getNotificationsAndInvitationsQuery = () => {
     ) AS invitations_and_notifications_union
     GROUP BY DATE(createdAt)
     ORDER BY DATE(createdAt) DESC
+    LIMIT :limit
+		OFFSET :offset;
   `;
 };
+
+// Get Notifications and Invitations count by userID
+export const getNotificationsAndInvitationsCountQuery =
+  () => {
+    return `
+    WITH invitations_cte AS (
+      SELECT
+        i.id,
+        'Account Invitation' AS title,
+        CONCAT(COALESCE(u.name, 'Someone'), ' has invited you to join ', a.name) AS content,
+        CONCAT('/invitations/accept?token=', i.token) AS actionHref,
+        'user' AS icon,
+        0 AS isRead,
+        i.created_at AS createdAt
+      FROM invitations i
+        JOIN accounts a ON i.ref_accounts_id = a.id
+        JOIN user u ON i.invited_by = u.id
+      WHERE i.ref_user_id = :userID
+        AND i.status = 'pending'
+    ),
+    user_notifications_cte AS (
+      SELECT
+        id,
+        title,
+        content,
+        action_href AS actionHref,
+        icon,
+        created_at AS createdAt,
+        is_read AS isRead,
+        ref_user_id AS refUserID
+      FROM user_notifications
+      WHERE ref_user_id = :userID
+    )
+    SELECT
+      COUNT(DATE(createdAt)) AS count
+    FROM (
+      SELECT
+        id,
+        title,
+        content,
+        actionHref,
+        icon,
+        isRead,
+        createdAt
+      FROM invitations_cte
+
+      UNION ALL
+
+      SELECT
+        id,
+        title,
+        content,
+        actionHref,
+        icon,
+        isRead,
+        createdAt
+      FROM user_notifications_cte
+    ) AS invitations_and_notifications_union
+    GROUP BY DATE(createdAt)
+    ORDER BY DATE(createdAt) DESC
+  `;
+  };
 
 // Get user notifications by ID
 export const getNotificationByID = () => {
