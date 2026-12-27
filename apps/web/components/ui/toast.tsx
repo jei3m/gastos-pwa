@@ -64,6 +64,7 @@ function ToastViewport({
 function Toast({
   className,
   position = 'bottom-right',
+  swipeDirection,
   ...props
 }: ToastPrimitive.Root.Props & {
   position?: ToastPosition;
@@ -73,6 +74,10 @@ function Toast({
   return (
     <ToastPrimitive.Root
       data-slot="toast"
+      swipeDirection={
+        swipeDirection ??
+        (isTop ? ['up', 'right'] : ['down', 'right'])
+      }
       className={cn(
         'group/toast pointer-events-auto absolute right-0 z-[calc(1000-var(--toast-index))] w-full rounded-xl border-2 bg-popover text-popover-foreground shadow-lg will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
         isTop
