@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   getInvitationsAndNotifications,
+  getNotificationsAndInvitationsCount,
   markNotification,
 } from './notifications.controller';
 
@@ -10,6 +11,11 @@ const notificationsRouter = Router();
 notificationsRouter.get(
   '/',
   getInvitationsAndNotifications
+);
+
+notificationsRouter.get(
+  '/count',
+  getNotificationsAndInvitationsCount
 );
 
 // Get 1 specific notification by ID

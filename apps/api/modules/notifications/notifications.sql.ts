@@ -8,13 +8,12 @@ export const getNotificationsAndInvitationsQuery = () => {
         CONCAT(COALESCE(u.name, 'Someone'), ' has invited you to join ', a.name) AS content,
         CONCAT('/invitations/accept?token=', i.token) AS actionHref,
         'user' AS icon,
-        0 AS isRead,
+        i.status <> 'pending' AS isRead,
         i.created_at AS createdAt
       FROM invitations i
         JOIN accounts a ON i.ref_accounts_id = a.id
         JOIN user u ON i.invited_by = u.id
       WHERE i.ref_user_id = :userID
-        AND i.status = 'pending'
     ),
     user_notifications_cte AS (
       SELECT
@@ -71,30 +70,38 @@ export const getNotificationsAndInvitationsQuery = () => {
   `;
 };
 
-// Get Notifications and Invitations count by userID
-export const getNotificationsAndInvitationsCountQuery =
-  () => {
-    return `
+// Get Notifications and Invitations count by userID or isRead
+export const getNotifsAndInvsCountQuery = () => {
+  return `
     WITH invitations_cte AS (
-      SELECT i.created_at AS createdAt
+      SELECT i.id AS id
       FROM invitations i
       WHERE i.ref_user_id = :userID
-        AND i.status = 'pending'
+        AND (
+          :isRead IS NULL
+          OR (:isRead = 1 AND i.status = 'pending')
+          OR (:isRead = 0 AND i.status <> 'pending')
+        )
     ),
     user_notifications_cte AS (
-      SELECT created_at AS createdAt
+      SELECT id
       FROM user_notifications
       WHERE ref_user_id = :userID
+        AND (:isRead IS NULL OR is_read = :isRead)
     )
     SELECT
-      COUNT(DISTINCT DATE(createdAt)) AS count
+      COUNT (id) AS count
     FROM (
-      SELECT createdAt FROM invitations_cte
+      SELECT id
+      FROM invitations_cte
+
       UNION ALL
-      SELECT createdAt FROM user_notifications_cte
+
+      SELECT id
+      FROM user_notifications_cte
     ) AS invitations_and_notifications_union
   `;
-  };
+};
 
 // Get user notifications by ID
 export const getNotificationByID = () => {

@@ -6,7 +6,7 @@ import {
   getNotificationsAndInvitationsQuery,
   getNotificationByID,
   markUserNotificationQuery,
-  getNotificationsAndInvitationsCountQuery,
+  getNotifsAndInvsCountQuery,
 } from './notifications.sql.ts';
 import type { responseRow } from '../../lib/types.ts';
 
@@ -31,8 +31,9 @@ export const getInvitationsAndNotifications = async (
 
     const [notificationsCount] = await db.query<
       RowDataPacket[]
-    >(getNotificationsAndInvitationsCountQuery(), {
+    >(getNotifsAndInvsCountQuery(), {
       userID,
+      isRead: null,
     });
 
     const [rows] = await db.query<RowDataPacket[]>(
@@ -55,7 +56,43 @@ export const getInvitationsAndNotifications = async (
         hasMore: hasMore,
         currentPage: page,
       }),
-      data: rows || [],
+      data: rows,
+    });
+  } catch (error) {
+    return fail(
+      res,
+      500,
+      error instanceof Error
+        ? error.message
+        : 'Failed to fetch notifications'
+    );
+  }
+};
+
+export const getNotificationsAndInvitationsCount = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userID = req.userID;
+    const { isRead } = req.query;
+
+    console.log(isRead);
+
+    if (!userID) {
+      return fail(res, 400, 'User ID is required');
+    }
+
+    const [unreadCount] = await db.query<RowDataPacket[]>(
+      getNotifsAndInvsCountQuery(),
+      {
+        userID,
+        isRead: isRead === 'true' ? 1 : 0,
+      }
+    );
+
+    return success(res, {
+      data: unreadCount,
     });
   } catch (error) {
     return fail(
