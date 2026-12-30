@@ -389,7 +389,7 @@ BEGIN
                         -- Return success response
                         SET p_response = JSON_OBJECT(
                             'responseCode', 200,
-                            'responseMessage', 'Invitation accepted successfully',
+                            'responseMessage', 'Invitation Accepted',
                             'accountID', v_invite_account_id
                         );
                         SET v_should_commit = TRUE;
@@ -426,7 +426,7 @@ BEGIN
 
                         SET p_response = JSON_OBJECT(
                             'responseCode', 200,
-                            'responseMessage', 'Invitation declined'
+                            'responseMessage', 'Invitation Declined'
                         );
                         SET v_should_commit = TRUE;
                     ELSE

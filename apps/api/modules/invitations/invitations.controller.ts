@@ -14,7 +14,7 @@ export const getInvitation = async (
   res: Response
 ) => {
   try {
-    const token = req.query.token as string | undefined;
+    const { token } = req.params;
 
     if (!token) {
       return fail(res, 400, 'Invitation token is required');
@@ -61,7 +61,8 @@ export const respondToInvitation = async (
   res: Response
 ) => {
   try {
-    const { token, action } = req.body;
+    const { token } = req.params;
+    const { action } = req.body;
     const userID = req.userID;
 
     if (

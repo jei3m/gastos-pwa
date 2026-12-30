@@ -7,9 +7,9 @@ import {
 const invitationsRouter = Router();
 
 // Fetch invitation details
-invitationsRouter.get('/accept', getInvitation);
+invitationsRouter.get('/:token', getInvitation);
 
 // Accept or decline an invitation
-invitationsRouter.post('/accept', respondToInvitation);
+invitationsRouter.post('/:token', respondToInvitation);
 
 export default invitationsRouter;
